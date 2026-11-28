@@ -1,6 +1,6 @@
 # Evidence manifest (working draft)
 
-Frozen on 2026-11-27. Repository links below are public coordination or exact source identities, not proof by citation. The manuscript is not an accepted publication.
+Primary case frozen on 2026-11-27; supplementary readback and second application added 2026-11-28. Repository links below are public coordination or exact source identities, not proof by citation. The manuscript is not an accepted publication.
 
 | Claim / evidence | Exact source | Status |
 |---|---|---|
@@ -55,3 +55,9 @@ experiments/disposable-postgres.sh /path/to/old-d975846 /path/to/new-681ec80
 ```
 
 The 2026-11-27 rerun is retained in [postgres-reproduction.txt](data/postgres-reproduction.txt); it is a same-team repeat, not independent replication. The canonical integration gate is tools/ci/heavy-postgres from Dreaming Worker.
+
+## 2026-11-28 supplementary evidence
+
+- Dreaming Worker PR #110 final accepted head 229f1170764e8e0ce1647a8cc219a02dd9ea8e75, merge 48de238abeabe44024aa1ae0749a6af9c7b6f211, all 15 hosted checks SUCCESS. Exact earlier measurement head 5af5588 differs in source; no final-head performance rerun claimed.
+- Session Search exact baseline [1cd464d](https://github.com/TeaShaman-cyber/theseus-session-search-lab/tree/1cd464d203f578d8ef06078c88e5eb622aecc3bc); [research receipt](https://github.com/TeaShaman-cyber/theseus-session-search-lab/issues/359#issuecomment-7245887745), [paired measurement and non-adoption](https://github.com/TeaShaman-cyber/theseus-session-search-lab/issues/60#issuecomment-7246110218). RepoSearch consumer 1e6ca21fef32df2e83b034b615c011d78065e6fa, catalog 8daffbef9b1bc96ed3682374f759558bc5ff5d615da08f7a8dd8f906a65c7741. Prefix query graph unavailable; separate CDC graph FOUND, ten nodes, bounded depth two. No third-party source text copied.
+- Reproduce with Python 3.11.18 and the pinned Session Search checkout and its dependencies: set PYTHONPATH to that checkout, run experiments/ss60-family-prefix.py and experiments/ss60-full-verifier.py. For the second fixture load the latter with runpy.run_path and call its run(900, 80). Run Lean 4.28.0 on proofs/ss60-FamilyPrefix.lean. These scripts are synthetic; no private corpus is needed. Paired samples retain all measured times; candidate is injected only in the benchmark process. Allocator selection is fixed, so no allocator speed claim. No production deployment, source change, or corpus mutation. Supplementary rights review remains pending; upload manuscript only.

@@ -2,9 +2,9 @@
   "status": "AUTHOR_APPROVED_METADATA_FOR_EXISTING_UNPUBLISHED_DRAFT",
   "title": "From frontier formal mathematics to software engineering: an open, agent-assisted knowledge-transfer case study",
   "resource_type_label": "Publication / Preprint",
-  "version": "0.2-draft",
+  "version": "0.3-draft",
   "language": "eng",
-  "description": "An open, agent-assisted case study of transferring mathematical structures from research-level Lean corpora to an append-only proposal ledger. The manuscript separates literature, lexical retrieval, dependency graph expansion, abstract Lean proofs, differential implementation tests, repeatable performance measurements and negative results. Prospective observability research is distinct from measured software results.",
+  "description": "An open, agent-assisted case study of transferring mathematical structures from research-level Lean corpora to an append-only proposal ledger. The manuscript separates literature, lexical retrieval, dependency graph expansion, abstract Lean proofs, differential implementation tests, repeatable performance measurements and negative results. Prospective observability research is distinct from measured software results. An exploratory second application to corpus verification retains a non-adoption result after noisy end-to-end measurements.",
   "affiliation": null,
   "creator_status": "author-approved 2026-11-27; pseudonymous personal creator",
   "code_rights": "Preserve original per-file rights; no third-party relicensing.",
@@ -23,7 +23,8 @@
   "related_identifiers": [
     "https://github.com/TeaShaman-cyber/theseus-research/issues/141",
     "https://github.com/TeaShaman-cyber/theseus-repo-search-lab/tree/059cde32e3e63e17d4ad3917d9fe85c6490d62df",
-    "https://github.com/TeaShaman-cyber/theseus-dreaming-worker/issues/108"
+    "https://github.com/TeaShaman-cyber/theseus-dreaming-worker/issues/108",
+    "https://github.com/TeaShaman-cyber/theseus-session-search-lab/issues/60"
   ],
   "publish_authorization": false,
   "deposition_id": "24602877",

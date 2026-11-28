@@ -2,7 +2,7 @@
 
 Start with [manuscript.md](manuscript.md) and [evidence.md](evidence.md). Research coordination: [#141](https://github.com/TeaShaman-cyber/theseus-research/issues/141).
 
-This is an unpublished, AI-assisted manuscript candidate. The public development repositories and exact source identities are primary evidence. No claim of peer review, DOI registration, acceptance of PR #110, or grant eligibility follows.
+This is an unpublished, AI-assisted manuscript candidate. The public development repositories and exact source identities are primary evidence. No claim of peer review, DOI registration, deployment of PR #110, or grant eligibility follows.
 
 ## Before a Zenodo deposit
 
@@ -11,14 +11,14 @@ This is an unpublished, AI-assisted manuscript candidate. The public development
 - [x] Retain formal proof sources, workload scripts, sample measurements and source-provenance metadata.
 - [x] Repeat in-memory timing across six shapes and record regressions.
 - [ ] Review primary literature/novelty and verify source metadata/rights.
-- [ ] Finalize exact accepted candidate, CI and review receipt; rerun final comparison if source changes.
+- [ ] Rerun Dreaming Worker timing and parity on final accepted #110 head; accepted status updated in v0.3, earlier measurements remain pinned.
 - [x] Execute PostgreSQL reproduction through a new disposable database; exact output retained.
 - [ ] Audit archive contents and independent replication or explicitly describe limitation.
 - [x] Confirm manuscript-specific creator TeaShaman-cyber, no institutional affiliation, and text license CC BY-SA 4.0.
 - [ ] Audit supplementary rights and confirm acknowledgments and funding/conflict declarations.
 - [ ] Author critically reviews claims and takes responsibility for final text; check submission-venue AI policy.
 - [ ] Render and visually review final PDF; package source, machine-readable results, proofs and reproduction scripts with checksums.
-- [x] Create unpublished Zenodo draft 24602877 and verify initial manuscript attachment.
+- [x] Create unpublished Zenodo draft 24602877 and verify initial manuscript attachment. v0.3 adds the exploratory Session Search non-adoption result.
 - [ ] Verify final archive projection and reserve DOI if desired; publish only after explicit separate approval.
 - [ ] Select a plausible peer-review venue and assess readiness; a preprint is not peer review. No application to Langfuse without separate decision.
 
