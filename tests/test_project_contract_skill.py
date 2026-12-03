@@ -52,6 +52,16 @@ class ProjectContractSkillTests(unittest.TestCase):
                        b'goal-level result', b'actual runtime or turn limit'):
             self.assertIn(phrase, guidance)
 
+    def test_reuse_guidance_preserves_policy(self):
+        with zipfile.ZipFile(io.BytesIO(skill.build_package(pc.SOURCE, '0.1.3'))) as package:
+            content = package.read('skills/theseus-project-contract/SKILL.md')
+        self.assertEqual(content.split(b'```yaml\n', 1)[1].rsplit(b'```\n', 1)[0], pc.SOURCE.read_bytes())
+        guidance = content.split(b'## Operational interpretation', 1)[1].split(b'## Canonical policy', 1)[0]
+        for phrase in (b'Reuse before reinventing', b'project-family', b'Ruff',
+                       b'behavioral tests', b'coverage and exclusions',
+                       b'no indiscriminate copying', b'no new authority'):
+            self.assertIn(phrase, guidance)
+
     def test_invalid_contract_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = Path(tmp) / 'contract.yaml'

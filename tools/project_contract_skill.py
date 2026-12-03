@@ -117,6 +117,29 @@ partial check is not success. Retry or take a permitted fallback only under the
 canonical failure and routing rules. Reuse observed, still-current evidence within
 its authority domain instead of mechanically repeating preflight checks.
 
+### Reuse before reinventing
+
+Before writing bespoke checks or engineering machinery, discover existing
+repository entry points, deterministic tools and applicable project-family
+implementations. Reuse an adequate verified tool or adapt a proven donor
+configuration before implementing an equivalent mechanism. Prefer a bounded
+inspection of relevant sources over an exhaustive inventory; no indiscriminate copying.
+For example, use Ruff for supported Python static properties instead of writing
+handmade tests for those same properties; retain behavioral tests, property and
+mutation checks for contracts that lint cannot establish. JSON formatting,
+syntax, schema validation and runtime parser conformance are different checks.
+
+When creating a repository or changing language, architecture or QA scope,
+review the existing quality contour and applicable shared practices (lint,
+typing, coverage, mutation, fuzzing, CRAP, Sonar, graph or formal evidence).
+Check actual invocations and results, not just filenames or green badges.
+Record tool versions, coverage and exclusions, and unadopted checks in the
+repository's existing QA documentation or issue. Do not silently drop effective
+checks or claim that one language's measurements cover another. Reuse before
+adding dependencies; justify custom checks by the specific remaining gap.
+This is an interpretation of QADiscovery, Routing, IaC, DevOps and Feynman;
+it grants no new authority and does not impose every tool on every project.
+
 ### Examples of applying the rules
 
 - Example: authorized code change. Read the current repository rules and state,
