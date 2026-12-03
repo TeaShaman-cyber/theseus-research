@@ -12,16 +12,16 @@ import project_contract as pc
 import project_contract_formal as formal
 
 
-class ProjectContractV12Tests(unittest.TestCase):
+class ProjectContractV13Tests(unittest.TestCase):
     def test_legacy_v10_fixture_remains_pinned(self):
         legacy = pc.load_pinned_legacy()
         self.assertEqual(legacy["Revision"], pc.ACCEPTED_V10_REVISION)
         self.assertEqual(legacy["Probe"]["Reply"], "PC_OK_V10")
 
-    def test_v12_source_names_verified_routes(self):
+    def test_v13_source_names_verified_routes(self):
         source = pc.load_source()
-        self.assertEqual(source["Revision"], "2026-11-skill-router-v12")
-        self.assertEqual(source["Probe"]["Reply"], "PC_OK_V12")
+        self.assertEqual(source["Revision"], "2026-12-github-routing-v13")
+        self.assertEqual(source["Probe"]["Reply"], "PC_OK_V13")
         self.assertIn("theseus-research/governance/chatgpt-project-contract.yaml", source["CanonicalSource"])
         self.assertIn("session-search-usage", source["Continuity"])
         self.assertIn("exe-dev-core-router", source["OperationalBootstrap"])
@@ -34,6 +34,13 @@ class ProjectContractV12Tests(unittest.TestCase):
         self.assertNotIn("prefer MarcoPolo", source["OperationalBootstrap"])
         self.assertIn("finite task-specific set of candidate routes", source["Fallback"])
         self.assertIn("previously untried route", source["Fallback"])
+
+    def test_github_route_precedence_is_explicit_in_top_contract(self):
+        routing = pc.load_source()["Routing"]
+        self.assertIn("project-owned GitHub", routing)
+        self.assertIn("native git/gh on verified exe.dev first", routing)
+        self.assertIn("explicit request or observed insufficiency/capability mismatch", routing)
+        self.assertIn("never bypass required approvals or refusals", routing)
 
     def test_projection_roundtrips_and_fits_project_settings(self):
         source = pc.load_source()
@@ -89,7 +96,7 @@ class ProjectContractV12Tests(unittest.TestCase):
         data = json.loads(formal.MODEL.read_text(encoding="utf-8"))
         receipt = formal.verify_model(data)
         self.assertEqual(receipt["status"], "PASS")
-        self.assertEqual(receipt["revision"], "2026-11-skill-router-v12")
+        self.assertEqual(receipt["revision"], "2026-12-github-routing-v13")
 
     def test_formal_rejects_non_decreasing_fallback_progress(self):
         data = json.loads(formal.MODEL.read_text(encoding="utf-8"))
@@ -126,8 +133,8 @@ class ProjectContractV12Tests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         receipt = json.loads(result.stdout)
-        self.assertEqual(receipt["revision"], "2026-11-skill-router-v12")
-        self.assertEqual(receipt["probe"], "PC_OK_V12")
+        self.assertEqual(receipt["revision"], "2026-12-github-routing-v13")
+        self.assertEqual(receipt["probe"], "PC_OK_V13")
         self.assertLessEqual(receipt["projection_chars"], 8000)
 
 
