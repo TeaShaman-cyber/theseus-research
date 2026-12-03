@@ -29,7 +29,7 @@ class ProjectContractSkillTests(unittest.TestCase):
             self.assertEqual(content.split(b'```yaml\n', 1)[1].rsplit(b'```\n', 1)[0], source)
             self.assertIn(hashlib.sha256(source).hexdigest().encode(), content)
             self.assertIn(b'PROJECT_CONTRACT_SKILL_PROBE', content)
-            self.assertIn(b'PC_OK_V12', content)
+            self.assertIn(b'PC_OK_V13', content)
 
     def test_execution_guidance_is_additive_and_not_a_turn_cap(self):
         source = pc.SOURCE.read_bytes()
