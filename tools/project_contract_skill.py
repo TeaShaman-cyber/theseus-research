@@ -117,6 +117,20 @@ partial check is not success. Retry or take a permitted fallback only under the
 canonical failure and routing rules. Reuse observed, still-current evidence within
 its authority domain instead of mechanically repeating preflight checks.
 
+### Safety feedback and blameless reflection
+
+Treat a host safety refusal as an external signal for engineering reflection,
+not a QA verdict, proof of defective work, or proof of a false positive.
+Respect host refusals and required approvals. A refusal is not permission to retry
+or route around a restriction. Inspect the observable postcondition of an
+ambiguous operation, review its scope, authority, side effects, resource bounds
+and separation of responsibilities, and correct independent engineering defects
+supported by evidence. Do not redesign solely to pass a safety filter or probe
+its boundaries. If the cause is not disclosed or established, retain UNKNOWN;
+do not infer it from a later successful unrelated action. Continue only with
+independently permissible work. This applies Blameless, FiveWhys, Verification
+and Routing; it grants no new authority and adds no mandatory QA gate.
+
 ### Reuse before reinventing
 
 Before writing bespoke checks or engineering machinery, discover existing

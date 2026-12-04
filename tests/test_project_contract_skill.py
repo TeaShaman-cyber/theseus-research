@@ -62,6 +62,16 @@ class ProjectContractSkillTests(unittest.TestCase):
                        b'no indiscriminate copying', b'no new authority'):
             self.assertIn(phrase, guidance)
 
+    def test_safety_reflection_preserves_policy(self):
+        with zipfile.ZipFile(io.BytesIO(skill.build_package(pc.SOURCE, '0.1.5'))) as package:
+            content = package.read('skills/theseus-project-contract/SKILL.md')
+        self.assertEqual(content.split(b'```yaml\n', 1)[1].rsplit(b'```\n', 1)[0], pc.SOURCE.read_bytes())
+        guidance = content.split(b'## Operational interpretation', 1)[1].split(b'## Canonical policy', 1)[0]
+        for phrase in (b'Safety feedback and blameless reflection', b'external signal',
+                       b'not a QA verdict', b'UNKNOWN', b'independent engineering defects',
+                       b'Respect host refusals', b'not permission to retry', b'no new authority'):
+            self.assertIn(phrase, guidance)
+
     def test_invalid_contract_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad = Path(tmp) / 'contract.yaml'
