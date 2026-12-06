@@ -82,7 +82,7 @@ This confirms that an additional-check notice is not itself a finding of user mi
 
 OpenAI's [Path to Astra: critical capabilities and frontier safeguards](https://openai.com/index/path-to-astra/) (2026-09-01) explicitly says that extra safety checks can sometimes slow, pause or stop legitimate work, including defensive cybersecurity. It also says legitimate activity may be flagged even when it does not appear directly related to cybersecurity, or when an agent has been running for an extended period.
 
-This is direct official acknowledgement of the class of interruption under study. It does not establish the trigger for any particular user incident.
+OpenAI also distinguishes product surfaces: when the misalignment monitor pauses a task, ChatGPT or Codex users may be asked to review the action before continuing; on the API surface, the task stops. This is direct official acknowledgement of the class of interruption under study and of different recovery behavior by surface. It does not establish the trigger for any particular user incident.
 
 ### 3.3 Misalignment monitoring is a distinct mechanism
 
