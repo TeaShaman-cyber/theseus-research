@@ -24,6 +24,20 @@ Current work, blockers, review findings, and candidate decisions live in
 
 ## Research notes and syntheses
 
+### OpenAI safety blocks, stage localization, and refusal persistence — 2026-12-06
+
+- [English reference](2026-12-06-openai-safety-blocks-and-refusal-persistence.md)
+- [Русская версия](2026-12-06-openai-safety-blocks-and-refusal-persistence.ru.md)
+- [Coordination issue #157](https://github.com/TeaShaman-cyber/theseus-research/issues/157)
+
+Type: evidence-led research note / execution-stage taxonomy / diagnostic request-refactoring protocol.
+
+The note separates host pre-dispatch safety blocks, model refusals, transport/provider failures,
+API misalignment-monitoring stops, and post-refusal task abandonment. It distinguishes official
+OpenAI statements from user reports and hypotheses, and defines a bounded diagnostic protocol
+that preserves task semantics, authorization, postcondition verification, and the UNKNOWN state.
+It does not amend the Project Contract or authorize bypassing a refusal.
+
 ### AutoMem resource and helper-model evaluation — 2026-08-22
 
 - [English reference](automem-resource-and-helper-evaluation-2026-08-22.md)
