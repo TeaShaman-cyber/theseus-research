@@ -34,6 +34,27 @@ Reuse the [Session Search instruction documents](https://github.com/TeaShaman-cy
 
 Operator access: [Cloud Shell instructions](https://github.com/TeaShaman-cyber/theseus-cloud-shell/blob/main/providers/exe-dev/README.md#coderabbit-operator-access-2026-12-04). No additional API key or local OAuth is required for the established PR operator route.
 
+## Exact-head review for consequential infrastructure changes
+
+Owner-approved operating agreement (2026-12-10, #150): for consequential
+infrastructure or search-runtime changes in project-owned repositories with
+CodeRabbit already configured, routine promotion waits for a completed
+CodeRabbit review of the exact candidate HEAD, alongside existing Codex,
+Sonar and deterministic QA requirements. Inspect the review and custom-check
+results themselves; a green check alone is not proof of clean review. Resolve
+or independently substantiate the disposition of each relevant finding before
+promotion. If a fix changes HEAD, obtain fresh review evidence for that HEAD.
+Missing, cancelled, skipped, rate-limited or stale review is pending, not PASS.
+An owner-approved explicit exception may be recorded with its reason and
+remaining risk; never silently bypass it or initiate paid overages.
+
+This is an operator acceptance rule, not auto-approval, model-based merge
+authority, new App permission or a GitHub branch-protection change. It does not
+require adding CodeRabbit to repositories where it is not configured. Existing
+mandatory QA remains intact. Evidence: Repo Search #463 (timestamp overflow
+reproduced and fixed) and #464 (missing negative boundary controls and 78.9%
+new-code coverage below Sonar's 80% threshold).
+
 ## Evidence and rollout order
 
 Session Search donor: PRs #488, #490, #496 merged. Custom Check calibration #493 returned the three expected outcomes. On real PR #485, the warning about build-time interval and extra-window assertions was independently validated: both targeted mutations survived the 19 original focused tests; the two added tests passed on original code and rejected their respective mutants. See research #150 for receipts. Hosted AST-match telemetry remains unavailable; the local rule is independently tested.
