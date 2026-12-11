@@ -4,7 +4,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
+import tempfile
 import yaml
 from pathlib import Path
 from typing import Any
@@ -61,6 +64,8 @@ def _construct_unique_mapping(loader, node, deep=False):
     mapping = {}
     for key_node, value_node in node.value:
         key = loader.construct_object(key_node, deep=deep)
+        if not isinstance(key, str):
+            raise ContractError("YAML mapping key must be a string")
         if key in mapping:
             raise ContractError(f"duplicate YAML key: {key}")
         mapping[key] = loader.construct_object(value_node, deep=deep)
@@ -360,11 +365,43 @@ def validate_all() -> dict[str, Any]:
     }
 
 
+def _replace_text(target: Path, text: str) -> None:
+    """Replace a regular file only after the new contents are written and closed.
+
+    Existing permission bits are retained. New files are private by default.
+    This is atomic publication on the local filesystem, not a power-loss
+    durability guarantee.
+    """
+    try:
+        info = target.lstat()
+    except FileNotFoundError:
+        mode = None
+    else:
+        if not stat.S_ISREG(info.st_mode):
+            raise ContractError("contract output must be a regular file")
+        mode = stat.S_IMODE(info.st_mode)
+
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=target.parent,
+            prefix=f".{target.name}.", delete=False,
+        ) as handle:
+            temporary = Path(handle.name)
+            handle.write(text)
+        if mode is not None:
+            temporary.chmod(mode)
+        os.replace(temporary, target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def migrate_from_legacy() -> None:
     data = load_pinned_legacy()
-    SOURCE.write_text(
+    _replace_text(
+        SOURCE,
         yaml.dump(data, Dumper=_IndentedSafeDumper, sort_keys=False, allow_unicode=True, width=120),
-        encoding="utf-8",
     )
 
 
@@ -375,7 +412,7 @@ def render_file(
     data = load_source(source_path)
     rendered = build_validated_projection(data)
     target = PROJECTION if projection_path is None else projection_path
-    target.write_text(rendered, encoding="utf-8")
+    _replace_text(target, rendered)
 
 
 def main() -> int:
