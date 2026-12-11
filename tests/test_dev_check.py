@@ -74,6 +74,52 @@ class DevCheckTests(unittest.TestCase):
             self.assertNotEqual(0, probe.returncode)
             self.assertIn("untracked traversal failed", probe.stdout + probe.stderr)
 
+    def test_missing_file_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            probe = run("bash", "-c",
+                        'source "$1"; check_untracked_file "$2"',
+                        "bash", str(DEV_CHECK), str(root / "missing.txt"))
+            self.assertNotEqual(0, probe.returncode)
+            self.assertTrue(probe.stdout + probe.stderr)
+
+    def test_git_enumeration_failure_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake = root / "git"
+            fake.write_text("#!/bin/sh\nprintf 'enumeration failed\\n' >&2\nexit 128\n",
+                            encoding="utf-8")
+            fake.chmod(0o755)
+            probe = run("bash", "-c",
+                        'PATH="$2:$PATH"; source "$1"; check_untracked_whitespace',
+                        "bash", str(DEV_CHECK), str(root))
+            self.assertNotEqual(0, probe.returncode)
+            self.assertIn("enumeration failed", probe.stdout + probe.stderr)
+
+    def test_enumerated_missing_path_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake = root / "git"
+            fake.write_text("#!/bin/sh\nprintf 'vanished.txt\\000'\n",
+                            encoding="utf-8")
+            fake.chmod(0o755)
+            probe = run("bash", "-c",
+                        'PATH="$2:$PATH"; source "$1"; cd "$2"; check_untracked_whitespace',
+                        "bash", str(DEV_CHECK), str(root))
+            self.assertNotEqual(0, probe.returncode)
+            self.assertIn("vanished.txt", probe.stdout + probe.stderr)
+
+    def test_clean_and_empty_files_are_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, content in (("space name.txt", "clean\n"), ("empty", "")):
+                path = root / name
+                path.write_text(content, encoding="utf-8")
+                probe = run("bash", "-c",
+                            'source "$1"; check_untracked_file "$2"',
+                            "bash", str(DEV_CHECK), str(path))
+                self.assertEqual(0, probe.returncode, probe.stdout + probe.stderr)
+
     def test_clean_untracked_embedded_git_directory_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
