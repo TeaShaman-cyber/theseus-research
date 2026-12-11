@@ -20,11 +20,3 @@ jobs:
       base_sha: ${{ github.event.pull_request.base.sha }}
       head_sha: ${{ github.event.pull_request.head.sha }}
       task_id: pr-${{ github.event.pull_request.number }}
-
-  needle:
-    if: ${{ !github.event.pull_request.draft }}
-    uses: ./.github/workflows/semantic-needle-advisory.yml
-    with:
-      base_sha: ${{ github.event.pull_request.base.sha }}
-      head_sha: ${{ github.event.pull_request.head.sha }}
-      task_id: pr-${{ github.event.pull_request.number }}
