@@ -21,7 +21,9 @@ def build_package(source_path: Path, version: str) -> bytes:
     source = source_path.read_bytes()
     contract = pc.load_source(source_path)
     pc.build_validated_projection(contract)
-    if not source.endswith(b"\n") or b"\n```" in source:
+    if not source.endswith(b"\n") or any(
+        line.lstrip(b" \t").startswith(b"```") for line in source.splitlines()
+    ):
         raise pc.ContractError("unsupported source fence boundary")
     digest = hashlib.sha256(source).hexdigest()
     revision = contract["Revision"]

@@ -88,6 +88,19 @@ class ProjectContractSkillTests(unittest.TestCase):
             with self.assertRaises(pc.ContractError):
                 skill.build_package(bad, '0.1.0')
 
+    def test_incompatible_markdown_fence_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "contract.yaml"
+            data = pc.load_source()
+            # A neutral multiline text example in a temporary fixture.
+            data["Truth"] = "Example text.\n" + "`" * 3 + "\nMore example text."
+            source.write_text(pc.yaml.safe_dump(data, default_style="|",
+                                               allow_unicode=True), encoding="utf-8")
+            self.assertEqual(pc.load_source(source), data)
+            self.assertIsInstance(pc.build_validated_projection(data), str)
+            with self.assertRaisesRegex(pc.ContractError, "source fence boundary"):
+                skill.build_package(source, "0.1.5")
+
     def test_invalid_version_rejected(self):
         with self.assertRaises(ValueError):
             skill.build_package(pc.SOURCE, 'latest')
