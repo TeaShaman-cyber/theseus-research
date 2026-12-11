@@ -240,6 +240,13 @@ def validate_contract(data: dict[str, Any]) -> None:
     if extra:
         raise ContractError(f"unexpected top-level keys: {extra}")
 
+    structured = {"Probe", "Epistemics", "WorkingCulture", "ChangeControl",
+                  "Capabilities", "Persistence"}
+    for key in sorted(_REQUIRED_TOP - structured):
+        value = data[key]
+        if not isinstance(value, str) or not value.strip():
+            raise ContractError(f"{key} must be nonempty text")
+
     if data["Scope"] != "All project chats":
         raise ContractError("Scope drift")
 
@@ -261,9 +268,17 @@ def validate_contract(data: dict[str, Any]) -> None:
     if data["Epistemics"] != ["FACT", "INFERENCE", "HYPOTHESIS", "UNKNOWN"]:
         raise ContractError("Epistemics drift")
 
+    culture = data["WorkingCulture"]
+    required_culture = {"IaC", "DevOps", "AttentionErgonomics", "Interaction",
+                        "AutomationBoundary"}
+    if data["Revision"] != ACCEPTED_V10_REVISION:
+        required_culture |= {"Feynman", "FiveWhys", "Blameless"}
+    if not isinstance(culture, dict) or set(culture) != required_culture:
+        raise ContractError("WorkingCulture key drift")
+
     capabilities = data["Capabilities"]
-    if not isinstance(capabilities, dict):
-        raise ContractError("Capabilities must be an object")
+    if not isinstance(capabilities, dict) or set(capabilities) != {"States", "Rule"}:
+        raise ContractError("Capabilities key drift")
     if capabilities.get("States") != [
         "CONFIGURED",
         "EXPOSED",
@@ -294,6 +309,13 @@ def validate_contract(data: dict[str, Any]) -> None:
         or set(persistence) != {"Rule", "Readback", "Separation"}
     ):
         raise ContractError("Persistence key drift")
+
+    for field in ("WorkingCulture", "ChangeControl", "Capabilities", "Persistence"):
+        for key, value in data[field].items():
+            if field == "Capabilities" and key == "States":
+                continue
+            if not isinstance(value, str) or not value.strip():
+                raise ContractError(f"{field}.{key} must be nonempty text")
 
 
 def build_validated_projection(data: dict[str, Any]) -> str:
