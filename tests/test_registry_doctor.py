@@ -206,6 +206,78 @@ class RegistryDoctorTests(unittest.TestCase):
         self.assertEqual(["TeaShaman-cyber/theseus-new-lab"], [x["full_name"] for x in report["candidates"]])
         self.assertEqual(before, json.dumps(self.document, sort_keys=True))
 
+    def test_reviewed_superseded_candidate_remains_visible_without_unresolved_drift(self):
+        old = "TeaShaman-cyber/theseus-local-lab"
+        disposition = {
+            "repository": old,
+            "successor": "TeaShaman-cyber/local-lab",
+            "pushed_at": "2026-10-30T05:06:19Z",
+            "evidence": "https://github.com/TeaShaman-cyber/local-lab/blob/818d7d58ae87bc1985b5d4a72cb4f01d95c6cde0/README.md",
+        }
+        candidate = {"full_name": old, "private": False, "pushed_at": disposition["pushed_at"]}
+        responses = healthy_responses(self.document, [candidate])
+        responses[("GET", f"/repos/{old}")] = candidate
+        transport = FakeTransport(responses)
+        report = run_doctor(self.document, "TeaShaman-cyber", transport, dispositions=[disposition])
+        self.assertEqual("PASS", report["status"])
+        self.assertEqual([], report["candidates"])
+        self.assertEqual(old, report["reviewed_candidates"][0]["full_name"])
+        self.assertEqual(disposition, report["reviewed_candidates"][0]["disposition"])
+
+    def test_superseded_candidate_reopens_when_push_changes_or_is_unknown(self):
+        old = "TeaShaman-cyber/theseus-local-lab"
+        disposition = {
+            "repository": old,
+            "successor": "TeaShaman-cyber/local-lab",
+            "pushed_at": "2026-10-30T05:06:19Z",
+            "evidence": "https://github.com/TeaShaman-cyber/local-lab/blob/818d7d58ae87bc1985b5d4a72cb4f01d95c6cde0/README.md",
+        }
+        for pushed_at in ("2026-12-11T00:00:00Z", None):
+            with self.subTest(pushed_at=pushed_at):
+                candidate = {"full_name": old, "private": False, "pushed_at": pushed_at}
+                report = run_doctor(self.document, "TeaShaman-cyber", FakeTransport(
+                    healthy_responses(self.document, [candidate])), dispositions=[disposition])
+                self.assertEqual("CANDIDATE_UNDECLARED", report["status"])
+                self.assertEqual(old, report["candidates"][0]["full_name"])
+                self.assertEqual([], report["reviewed_candidates"])
+
+    def test_reviewed_candidate_never_masks_new_candidate_or_declared_drift(self):
+        old = "TeaShaman-cyber/theseus-local-lab"
+        disposition = {
+            "repository": old, "successor": "TeaShaman-cyber/local-lab",
+            "pushed_at": "2026-10-30T05:06:19Z",
+            "evidence": "https://github.com/TeaShaman-cyber/local-lab/blob/818d7d58ae87bc1985b5d4a72cb4f01d95c6cde0/README.md",
+        }
+        candidates = [
+            {"full_name": old, "pushed_at": disposition["pushed_at"]},
+            {"full_name": "TeaShaman-cyber/new-research"},
+        ]
+        responses = healthy_responses(self.document, candidates)
+        responses[("GET", f"/repos/{old}")] = {**candidates[0], "private": False}
+        report = run_doctor(self.document, "TeaShaman-cyber", FakeTransport(responses), dispositions=[disposition])
+        self.assertEqual("CANDIDATE_UNDECLARED", report["status"])
+        self.assertEqual(["TeaShaman-cyber/new-research"], [x["full_name"] for x in report["candidates"]])
+        responses[("GET", "/repos/TeaShaman-cyber/theseus-research/topics")]["names"] = []
+        report = run_doctor(self.document, "TeaShaman-cyber", FakeTransport(responses), dispositions=[disposition])
+        self.assertEqual("DECLARED_DRIFT", report["status"])
+
+    def test_stale_search_result_cannot_hide_reactivated_legacy_repository(self):
+        old = "TeaShaman-cyber/theseus-local-lab"
+        disposition = {
+            "repository": old, "successor": "TeaShaman-cyber/local-lab",
+            "pushed_at": "2026-10-30T05:06:19Z",
+            "evidence": "https://github.com/TeaShaman-cyber/local-lab/blob/818d7d58ae87bc1985b5d4a72cb4f01d95c6cde0/README.md",
+        }
+        candidate = {"full_name": old, "private": False, "pushed_at": disposition["pushed_at"]}
+        responses = healthy_responses(self.document, [candidate])
+        responses[("GET", f"/repos/{old}")] = {**candidate, "pushed_at": "2026-12-11T00:00:00Z"}
+        report = run_doctor(self.document, "TeaShaman-cyber", FakeTransport(responses), dispositions=[disposition])
+        self.assertEqual("CANDIDATE_UNDECLARED", report["status"])
+        self.assertEqual([], report["reviewed_candidates"])
+        responses[("GET", f"/repos/{old}")] = GitHubUnavailable("timeout")
+        report = run_doctor(self.document, "TeaShaman-cyber", FakeTransport(responses), dispositions=[disposition])
+        self.assertEqual("UNREACHABLE", report["status"])
+
     def test_declared_candidate_is_filtered_out(self):
         declared = {line["repository"] for line in public_lines(self.document)}
         responses = {("GET", search_path()): {"items": [{"full_name": "TeaShaman-cyber/theseus-needle-lab"}]}}

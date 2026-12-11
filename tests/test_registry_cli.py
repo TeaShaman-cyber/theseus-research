@@ -25,6 +25,19 @@ def run_cli(*args):
 
 
 class RegistryCliTests(unittest.TestCase):
+    def test_validate_rejects_duplicate_keys_in_dispositions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dispositions.json"
+            original = check_registry.DISPOSITIONS.read_text(encoding="utf-8")
+            ambiguous = original.replace('"repository":', '"repository": "ignored", "repository":', 1)
+            self.assertNotEqual(original, ambiguous)
+            path.write_text(ambiguous, encoding="utf-8")
+            with mock.patch.object(check_registry, "DISPOSITIONS", path):
+                with mock.patch("sys.stdout", new_callable=io.StringIO) as stdout:
+                    code = check_registry.cmd_validate(argparse.Namespace())
+            self.assertEqual(4, code)
+            self.assertEqual("INVALID", json.loads(stdout.getvalue())["status"])
+
     def test_validate_prints_machine_readable_pass(self):
         result = run_cli("validate")
         self.assertEqual(0, result.returncode, result.stderr)
@@ -192,7 +205,7 @@ class RegistryCliTests(unittest.TestCase):
             saved_run = check_registry.run_doctor
             saved_ensure = check_registry.ensure_drift_issue
             saved_transport = check_registry.UrllibGitHubTransport
-            check_registry.run_doctor = lambda document, owner, transport: {
+            check_registry.run_doctor = lambda document, owner, transport, **kwargs: {
                 "status": "DECLARED_DRIFT",
                 "repositories": [],
             }

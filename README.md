@@ -126,6 +126,13 @@ A research line is a declared research-bearing workstream, not necessarily a lab
 | [`theseus-sonar-skill`](https://github.com/TeaShaman-cyber/theseus-sonar-skill) | public · active | Public prototype and validation line for bounded model-facing retrieval skills, query formulation, provenance, and uncertainty |
 | [`theseus-transmission-ecology-lab`](https://github.com/TeaShaman-cyber/theseus-transmission-ecology-lab) | public · active | Reproducible cross-substrate transmission ecology experiments for virus, meme, and agent systems |
 | [`theseus-typed-decision-lab`](https://github.com/TeaShaman-cyber/theseus-typed-decision-lab) | public · active | Reproducible research lab for typed System-1 decision models and bounded decision contracts |
+| [`theseus-materials-lab`](https://github.com/TeaShaman-cyber/theseus-materials-lab) | public · active | Reproducible materials, photonics, and thermal-transport experiments |
+| [`theseus-semantic-evidence`](https://github.com/TeaShaman-cyber/theseus-semantic-evidence) | public · active | Reproducible semantic evidence across program-analysis representations, with bounded claims and analyzer verification |
+| [`theseus-dreaming-worker`](https://github.com/TeaShaman-cyber/theseus-dreaming-worker) | public · active | Bounded background hypothesis generation and evidence-linked research; private data remains outside the public workspace |
+| [`theseus-chat-exporter-lab`](https://github.com/TeaShaman-cyber/theseus-chat-exporter-lab) | public · active | Research on official ChatGPT client architecture, history evidence availability, provenance, and observable reliability |
+| [`theseus-cloud-shell`](https://github.com/TeaShaman-cyber/theseus-cloud-shell) | public · active | Provider-neutral remote Linux and MCP engineering, portable operational rules, and verified recipes |
+| [`theseus-arcade-lab`](https://github.com/TeaShaman-cyber/theseus-arcade-lab) | public · active | Research-bearing engineering of agent gateways, hosted and remote MCP composition, authorization, and observability |
+| [`local-lab`](https://github.com/TeaShaman-cyber/local-lab) | public · active | Local engineering and agent-workshop experiments; active successor to the legacy local laboratory |
 <!-- END THESEUS_RESEARCH_LINES -->
 
 ## Methodological foundation

@@ -8,6 +8,7 @@ from tools.registry_contract import (
     load_registry,
     public_lines,
     validate_registry,
+    validate_candidate_dispositions,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,13 @@ class RegistryContractTests(unittest.TestCase):
                 "theseus-sonar-skill",
                 "theseus-transmission-ecology-lab",
                 "theseus-typed-decision-lab",
+                "theseus-materials-lab",
+                "theseus-semantic-evidence",
+                "theseus-dreaming-worker",
+                "theseus-chat-exporter-lab",
+                "theseus-cloud-shell",
+                "theseus-arcade-lab",
+                "local-lab",
             ],
             [line["id"] for line in public_lines(doc)],
         )
@@ -45,6 +53,28 @@ class RegistryContractTests(unittest.TestCase):
                 path.write_text(raw, encoding="utf-8")
                 with self.assertRaises(ValueError):
                     load_registry(path)
+
+    def test_candidate_dispositions_reject_unpinned_or_undeclared_supersession(self):
+        doc = load_registry(REGISTRY)
+        valid = {
+            "repository": "TeaShaman-cyber/theseus-local-lab",
+            "successor": "TeaShaman-cyber/local-lab",
+            "pushed_at": "2026-10-30T05:06:19Z",
+            "evidence": "https://github.com/TeaShaman-cyber/local-lab/blob/818d7d58ae87bc1985b5d4a72cb4f01d95c6cde0/README.md",
+        }
+        self.assertEqual([], validate_candidate_dispositions(doc, [valid]))
+        for changes in (
+            {"successor": "TeaShaman-cyber/not-declared"},
+            {"repository": "TeaShaman-cyber/local-lab"},
+            {"repository": "other-owner/legacy"},
+            {"pushed_at": "2026-02-30T00:00:00Z"},
+            {"evidence": "https://github.com/TeaShaman-cyber/local-lab/blob/main/README.md"},
+            {"extra": "not allowed"},
+        ):
+            with self.subTest(changes=changes):
+                self.assertTrue(validate_candidate_dispositions(doc, [{**valid, **changes}]))
+        self.assertTrue(validate_candidate_dispositions(doc, [valid, valid]))
+        self.assertTrue(validate_candidate_dispositions(doc, {}))
 
     def test_ids_must_be_single_line_lowercase_slugs(self):
         for bad in ("bad\nid", "Bad-ID", "bad id", "bad_id", "é", "研究", "-foo", "foo--bar", "foo-"):
