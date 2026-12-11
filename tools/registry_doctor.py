@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
 
-from tools.registry_contract import MANAGED_LABELS, public_lines
+from tools.registry_contract import MANAGED_LABELS, public_lines, validate_candidate_dispositions
 
 
 class GitHubUnavailable(RuntimeError):
@@ -226,6 +226,7 @@ def discover_candidates(
                     "name": item.get("name"),
                     "description": item.get("description"),
                     "private": bool(item.get("private")),
+                    "pushed_at": item.get("pushed_at"),
                 }
             )
 
@@ -242,8 +243,13 @@ def discover_candidates(
 
 
 def run_doctor(
-    document: Mapping[str, object], owner: str, transport: GitHubTransport
+    document: Mapping[str, object], owner: str, transport: GitHubTransport,
+    *, dispositions: list[dict[str, object]] | None = None,
 ) -> dict[str, object]:
+    dispositions = [] if dispositions is None else dispositions
+    errors = validate_candidate_dispositions(document, dispositions)
+    if errors:
+        raise ValueError("; ".join(errors))
     declared_results: list[dict[str, object]] = []
     unreachable: list[dict[str, str]] = []
 
@@ -282,6 +288,32 @@ def run_doctor(
     except GitHubUnavailable as exc:
         unreachable.append({"id": "candidate-search", "repository": owner, "error": str(exc)})
 
+    reviewed_candidates: list[dict[str, object]] = []
+    unresolved: list[dict[str, object]] = []
+    by_repository = {item["repository"]: item for item in dispositions}
+    for candidate in candidates:
+        disposition = by_repository.get(candidate["full_name"])
+        if disposition is not None and candidate.get("pushed_at") == disposition["pushed_at"]:
+            # Search results may be stale. Confirm the exact repository state before
+            # resolving a candidate; uncertainty must never become a green result.
+            repository = str(candidate["full_name"])
+            try:
+                observed = transport.request("GET", f"/repos/{repository}")
+                if not isinstance(observed, Mapping):
+                    raise GitHubUnavailable(f"unexpected repository metadata shape: {repository}")
+            except GitHubUnavailable as exc:
+                unreachable.append({"id": "candidate-readback", "repository": repository, "error": str(exc)})
+            else:
+                if (
+                    observed.get("full_name") == repository
+                    and observed.get("private") is False
+                    and observed.get("pushed_at") == disposition["pushed_at"]
+                ):
+                    reviewed_candidates.append({**candidate, "disposition": disposition})
+                    continue
+        unresolved.append(candidate)
+    candidates = unresolved
+
     if unreachable:
         status = "UNREACHABLE"
     elif any(item["status"] == "DECLARED_DRIFT" for item in declared_results):
@@ -296,6 +328,7 @@ def run_doctor(
         "owner": owner,
         "declared": declared_results,
         "candidates": candidates,
+        "reviewed_candidates": reviewed_candidates,
         "unreachable": unreachable,
     }
 

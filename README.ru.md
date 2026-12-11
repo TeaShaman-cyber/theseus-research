@@ -129,6 +129,13 @@ Theseus сейчас развивается добровольно и подде
 | [`theseus-sonar-skill`](https://github.com/TeaShaman-cyber/theseus-sonar-skill) | публичное · активно | Публичная линия прототипирования и валидации ограниченного навыка извлечения контекста для моделей, формулировки запросов, происхождения данных и неопределённости |
 | [`theseus-transmission-ecology-lab`](https://github.com/TeaShaman-cyber/theseus-transmission-ecology-lab) | публичное · активно | Воспроизводимые межсубстратные эксперименты по экологии передачи в вирусных, меметических и агентных системах |
 | [`theseus-typed-decision-lab`](https://github.com/TeaShaman-cyber/theseus-typed-decision-lab) | публичное · активно | Воспроизводимая исследовательская лаборатория типизированных моделей решений System-1 и ограниченных контрактов принятия решений |
+| [`theseus-materials-lab`](https://github.com/TeaShaman-cyber/theseus-materials-lab) | публичное · активно | Воспроизводимые эксперименты по материаловедению, фотонике и теплопереносу |
+| [`theseus-semantic-evidence`](https://github.com/TeaShaman-cyber/theseus-semantic-evidence) | публичное · активно | Воспроизводимые семантические свидетельства из разных представлений анализа программ, ограниченные утверждения и проверка анализаторов |
+| [`theseus-dreaming-worker`](https://github.com/TeaShaman-cyber/theseus-dreaming-worker) | публичное · активно | Ограниченная фоновая генерация гипотез и исследования с привязкой к доказательствам; приватные данные остаются вне публичной площадки |
+| [`theseus-chat-exporter-lab`](https://github.com/TeaShaman-cyber/theseus-chat-exporter-lab) | публичное · активно | Исследование архитектуры официального клиента ChatGPT, доступности истории, происхождения данных и наблюдаемой надёжности |
+| [`theseus-cloud-shell`](https://github.com/TeaShaman-cyber/theseus-cloud-shell) | публичное · активно | Независимая от провайдера инженерия удалённых Linux и MCP, переносимые операционные правила и проверенные рецепты |
+| [`theseus-arcade-lab`](https://github.com/TeaShaman-cyber/theseus-arcade-lab) | публичное · активно | Исследовательская инженерия агентских шлюзов, композиции hosted и remote MCP, авторизации и наблюдаемости |
+| [`local-lab`](https://github.com/TeaShaman-cyber/local-lab) | публичное · активно | Локальные инженерные эксперименты и агентская мастерская; действующий преемник прежней локальной лаборатории |
 <!-- END THESEUS_RESEARCH_LINES -->
 
 ## Методологическая основа

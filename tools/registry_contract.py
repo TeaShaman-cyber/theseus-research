@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from datetime import datetime
 from pathlib import Path
 from typing import Mapping
 
@@ -201,3 +202,44 @@ def public_lines(document: Mapping[str, object]) -> list[Mapping[str, object]]:
         for line in lines
         if isinstance(line, Mapping) and line.get("visibility") == "public"
     ]
+
+
+def validate_candidate_dispositions(
+    document: Mapping[str, object], dispositions: object
+) -> list[str]:
+    """Validate reviewed supersessions without declaring membership."""
+    if not isinstance(dispositions, list):
+        return ["candidate dispositions must be a list"]
+    declared = {line["repository"] for line in public_lines(document)}
+    seen: set[str] = set()
+    errors: list[str] = []
+    for item in dispositions:
+        if not isinstance(item, Mapping) or set(item) != {
+            "repository", "successor", "pushed_at", "evidence"
+        }:
+            errors.append("candidate disposition requires repository, successor, pushed_at, evidence")
+            continue
+        repo, successor = item["repository"], item["successor"]
+        if not _is_github_repository_identity(repo) or not _is_github_repository_identity(successor):
+            errors.append("candidate disposition has invalid repository identity")
+            continue
+        if repo in seen or repo in declared:
+            errors.append(f"duplicate or already declared candidate: {repo}")
+        seen.add(repo)
+        if successor not in declared or repo.split("/")[0] != successor.split("/")[0]:
+            errors.append(f"candidate successor must be a declared repository of the same owner: {repo}")
+        stamp = item["pushed_at"]
+        try:
+            if not isinstance(stamp, str):
+                raise ValueError("not a string")
+            datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
+            if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp) is None:
+                raise ValueError("not canonical UTC")
+        except ValueError:
+            errors.append(f"candidate pushed_at must be canonical UTC: {repo}")
+        evidence = item["evidence"]
+        if not isinstance(evidence, str) or re.fullmatch(
+            rf"https://github\.com/{re.escape(successor)}/blob/[0-9a-f]{{40}}/README\.md", evidence
+        ) is None:
+            errors.append(f"candidate disposition needs commit-pinned successor README evidence: {repo}")
+    return errors

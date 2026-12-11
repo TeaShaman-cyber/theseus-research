@@ -10,11 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.registry_contract import load_registry, validate_registry
+from tools.registry_contract import load_registry, validate_registry, validate_candidate_dispositions
 from tools.registry_doctor import DRIFT_REPOSITORY, GitHubUnavailable, UrllibGitHubTransport, ensure_drift_issue, run_doctor
+from tools.strict_json import loads_strict
 from tools.registry_projection import projection_matches, render_table, replace_projection
 
 REGISTRY = ROOT / "registry" / "research-lines.json"
+DISPOSITIONS = ROOT / "registry" / "candidate-dispositions.json"
 README_EN = ROOT / "README.md"
 README_RU = ROOT / "README.ru.md"
 
@@ -32,6 +34,14 @@ def _load_valid_registry() -> tuple[dict[str, object] | None, list[str]]:
     return document, errors
 
 
+def _load_dispositions(document: dict[str, object]) -> tuple[object, list[str]]:
+    try:
+        dispositions = loads_strict(DISPOSITIONS.read_bytes().decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        return None, [str(exc)]
+    return dispositions, validate_candidate_dispositions(document, dispositions)
+
+
 def _projection_mismatches(document: dict[str, object]) -> list[str]:
     mismatches = []
     if not projection_matches(README_EN, render_table(document, "en")):
@@ -42,7 +52,9 @@ def _projection_mismatches(document: dict[str, object]) -> list[str]:
 
 
 def cmd_validate(_: argparse.Namespace) -> int:
-    _, errors = _load_valid_registry()
+    document, errors = _load_valid_registry()
+    if document is not None and not errors:
+        _, errors = _load_dispositions(document)
     status = "PASS" if not errors else "INVALID"
     sys.stdout.write(_dump({"status": status, "errors": errors}))
     return 0 if not errors else 4
@@ -104,8 +116,12 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         output.write_text(_dump(payload), encoding="utf-8")
         return 4
 
+    dispositions, errors = _load_dispositions(document)
+    if errors:
+        output.write_text(_dump({"status": "INVALID", "errors": errors}), encoding="utf-8")
+        return 4
     transport = UrllibGitHubTransport()
-    report = run_doctor(document, args.owner, transport)
+    report = run_doctor(document, args.owner, transport, dispositions=dispositions)
     output.write_text(_dump(report), encoding="utf-8")
 
     if args.drift_issue == "write" and report["status"] in {

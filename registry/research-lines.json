@@ -242,6 +242,118 @@
         "typed-decision"
       ],
       "release_policy": "checkpoint"
+    },
+    {
+      "id": "theseus-materials-lab",
+      "visibility": "public",
+      "repository": "TeaShaman-cyber/theseus-materials-lab",
+      "role": {
+        "en": "Reproducible materials, photonics, and thermal-transport experiments",
+        "ru": "Воспроизводимые эксперименты по материаловедению, фотонике и теплопереносу"
+      },
+      "status": "active",
+      "topics": [
+        "theseus",
+        "theseus-research-line",
+        "materials"
+      ],
+      "release_policy": "checkpoint"
+    },
+    {
+      "id": "theseus-semantic-evidence",
+      "visibility": "public",
+      "repository": "TeaShaman-cyber/theseus-semantic-evidence",
+      "role": {
+        "en": "Reproducible semantic evidence across program-analysis representations, with bounded claims and analyzer verification",
+        "ru": "Воспроизводимые семантические свидетельства из разных представлений анализа программ, ограниченные утверждения и проверка анализаторов"
+      },
+      "status": "active",
+      "topics": [
+        "theseus",
+        "theseus-research-line",
+        "semantic-evidence"
+      ],
+      "release_policy": "checkpoint"
+    },
+    {
+      "id": "theseus-dreaming-worker",
+      "visibility": "public",
+      "repository": "TeaShaman-cyber/theseus-dreaming-worker",
+      "role": {
+        "en": "Bounded background hypothesis generation and evidence-linked research; private data remains outside the public workspace",
+        "ru": "Ограниченная фоновая генерация гипотез и исследования с привязкой к доказательствам; приватные данные остаются вне публичной площадки"
+      },
+      "status": "active",
+      "topics": [
+        "theseus",
+        "theseus-research-line",
+        "dreaming-worker"
+      ],
+      "release_policy": "checkpoint"
+    },
+    {
+      "id": "theseus-chat-exporter-lab",
+      "visibility": "public",
+      "repository": "TeaShaman-cyber/theseus-chat-exporter-lab",
+      "role": {
+        "en": "Research on official ChatGPT client architecture, history evidence availability, provenance, and observable reliability",
+        "ru": "Исследование архитектуры официального клиента ChatGPT, доступности истории, происхождения данных и наблюдаемой надёжности"
+      },
+      "status": "active",
+      "topics": [
+        "theseus",
+        "theseus-research-line",
+        "client-research"
+      ],
+      "release_policy": "checkpoint"
+    },
+    {
+      "id": "theseus-cloud-shell",
+      "visibility": "public",
+      "repository": "TeaShaman-cyber/theseus-cloud-shell",
+      "role": {
+        "en": "Provider-neutral remote Linux and MCP engineering, portable operational rules, and verified recipes",
+        "ru": "Независимая от провайдера инженерия удалённых Linux и MCP, переносимые операционные правила и проверенные рецепты"
+      },
+      "status": "active",
+      "topics": [
+        "theseus",
+        "theseus-research-line",
+        "cloud-shell"
+      ],
+      "release_policy": "checkpoint"
+    },
+    {
+      "id": "theseus-arcade-lab",
+      "visibility": "public",
+      "repository": "TeaShaman-cyber/theseus-arcade-lab",
+      "role": {
+        "en": "Research-bearing engineering of agent gateways, hosted and remote MCP composition, authorization, and observability",
+        "ru": "Исследовательская инженерия агентских шлюзов, композиции hosted и remote MCP, авторизации и наблюдаемости"
+      },
+      "status": "active",
+      "topics": [
+        "theseus",
+        "theseus-research-line",
+        "agent-gateways"
+      ],
+      "release_policy": "checkpoint"
+    },
+    {
+      "id": "local-lab",
+      "visibility": "public",
+      "repository": "TeaShaman-cyber/local-lab",
+      "role": {
+        "en": "Local engineering and agent-workshop experiments; active successor to the legacy local laboratory",
+        "ru": "Локальные инженерные эксперименты и агентская мастерская; действующий преемник прежней локальной лаборатории"
+      },
+      "status": "active",
+      "topics": [
+        "theseus",
+        "theseus-research-line",
+        "local-lab"
+      ],
+      "release_policy": "checkpoint"
     }
   ]
 }
