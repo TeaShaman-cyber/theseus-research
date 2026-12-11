@@ -17,6 +17,12 @@ def resolve_commit(repo: Path, value: str) -> str:
     return _git(repo, "rev-parse", "--verify", f"{value}^{{commit}}", text=True).strip()
 
 
+def _exact_pathspecs(path: str) -> tuple[str, str]:
+    # Literal pathspecs still select directory descendants. Exclude the
+    # trailing-slash subtree to isolate a file replaced by a directory.
+    return f":(literal){path}", f":(exclude,literal){path}/"
+
+
 def _is_binary_change(repo: Path, base_sha: str, head_sha: str, path: str) -> bool:
     numstat = _git(
         repo,
@@ -26,7 +32,7 @@ def _is_binary_change(repo: Path, base_sha: str, head_sha: str, path: str) -> bo
         base_sha,
         head_sha,
         "--",
-        path,
+        *_exact_pathspecs(path),
         text=True,
     )
     for line in numstat.splitlines():
@@ -61,7 +67,8 @@ def build_manifest(
         "diff",
         "--name-only",
         "-z",
-        "--diff-filter=ACMRT",
+        "--no-renames",
+        "--diff-filter=ACDMRT",
         base_sha,
         head_sha,
         "--",
@@ -82,11 +89,12 @@ def build_manifest(
             repo,
             "diff",
             "--no-ext-diff",
+            "--no-renames",
             "--unified=12",
             base_sha,
             head_sha,
             "--",
-            path,
+            *_exact_pathspecs(path),
         )
         if not patch:
             continue
