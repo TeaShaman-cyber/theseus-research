@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Strict decoded-key validation plus the Repo Search Biome profile.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+python3 tools/check_json.py
+test "$(biome --version)" = 'Version: 2.6.6'
+paths=$(mktemp)
+trap 'rm -f "$paths"' EXIT
+git ls-files -z -- '*.json' > "$paths"
+test -s "$paths"
+xargs -0 biome lint --config-path biome.json --diagnostic-level=warn --error-on-warnings -- < "$paths"

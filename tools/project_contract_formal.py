@@ -2,9 +2,15 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.strict_json import loads_strict
+
 MODEL = ROOT / "governance" / "formal" / "project-contract-v13-model.json"
 
 
@@ -78,7 +84,7 @@ def verify_model(data: dict) -> dict:
         key = (src, dst)
         if key in transition_by_edge:
             raise FormalError(f"duplicate transition: {src}->{dst}")
-        if not isinstance(edge.get("progress_delta"), int):
+        if type(edge.get("progress_delta")) is not int:
             raise FormalError(f"transition missing integer progress_delta: {edge}")
         adjacency[src].add(dst)
         transition_by_edge[key] = edge
@@ -145,9 +151,9 @@ def verify_model(data: dict) -> dict:
 
     return_delta = progress.get("return_delta")
     other_delta = progress.get("other_edge_delta")
-    if not isinstance(return_delta, int) or return_delta >= 0:
+    if type(return_delta) is not int or return_delta >= 0:
         raise FormalError("fallback return must strictly decrease progress rank")
-    if other_delta != 0:
+    if type(other_delta) is not int or other_delta != 0:
         raise FormalError("non-fallback transitions must preserve progress rank")
     if return_transition["progress_delta"] != return_delta:
         raise FormalError("fallback return progress delta mismatch")
@@ -208,7 +214,7 @@ def verify_model(data: dict) -> dict:
 
 
 def main() -> int:
-    receipt = verify_model(json.loads(MODEL.read_text(encoding="utf-8")))
+    receipt = verify_model(loads_strict(MODEL.read_bytes().decode("utf-8")))
     print(json.dumps(receipt, sort_keys=True))
     return 0
 
