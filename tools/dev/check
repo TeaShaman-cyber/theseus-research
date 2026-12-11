@@ -4,11 +4,14 @@ set -euo pipefail
 check_untracked_file() {
   local path="$1"
   local output rc
-  set +e
-  output=$(git diff --no-index --check /dev/null "$path" 2>&1)
-  rc=$?
-  set -e
-  if [ "$rc" -gt 1 ]; then
+  if output=$(git diff --no-index --check /dev/null "$path" 2>&1); then
+    rc=0
+  else
+    rc=$?
+  fi
+  # Git may return 1 for a clean difference OR an access error.
+  # A clean whitespace check has no diagnostics.
+  if [ "$rc" -gt 1 ] || [ -n "$output" ]; then
     printf '%s\n' "$output"
     return 1
   fi
@@ -17,12 +20,23 @@ check_untracked_file() {
 
 check_untracked_whitespace() {
   local bad=0
-  local path nested
+  local path nested untracked_list
+  if ! untracked_list=$(mktemp); then
+    return 1
+  fi
+  if ! git ls-files --others --exclude-standard -z >"$untracked_list"; then
+    printf 'untracked enumeration failed\n' >&2
+    rm -f "$untracked_list"
+    return 1
+  fi
 
   while IFS= read -r -d '' path; do
     if [ -d "./$path" ]; then
       local nested_list
-      nested_list=$(mktemp)
+      if ! nested_list=$(mktemp); then
+        bad=1
+        continue
+      fi
       if ! find "./$path" -path '*/.git' -prune -o -type f -print0 >"$nested_list"; then
         printf 'untracked traversal failed: %s\n' "./$path" >&2
         rm -f "$nested_list"
@@ -39,8 +53,12 @@ check_untracked_whitespace() {
       if ! check_untracked_file "./$path"; then
         bad=1
       fi
+    elif [ ! -e "./$path" ] && [ ! -L "./$path" ]; then
+      printf 'untracked path disappeared: %s\n' "./$path" >&2
+      bad=1
     fi
-  done < <(git ls-files --others --exclude-standard -z)
+  done <"$untracked_list"
+  rm -f "$untracked_list"
 
   test "$bad" -eq 0
 }
