@@ -56,6 +56,44 @@ class ProjectContractV13Tests(unittest.TestCase):
             with self.assertRaises(pc.ContractError):
                 pc.load_source(path)
 
+    def test_rule_values_must_be_nonempty_text(self):
+        for path, invalid in (
+            (("Permission",), {}),
+            (("Truth",), []),
+            (("Action",), "   "),
+            (("WorkingCulture", "DevOps"), {}),
+            (("ChangeControl", "IssueFirst"), ""),
+            (("Capabilities", "Rule"), []),
+            (("Persistence", "Readback"), "   "),
+        ):
+            with self.subTest(path=path, invalid=invalid):
+                source = pc.load_source()
+                target = source
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = invalid
+                with self.assertRaises(pc.ContractError):
+                    pc.build_validated_projection(source)
+
+    def test_current_structured_rule_maps_require_exact_keys(self):
+        for field, key in (
+            ("WorkingCulture", "Feynman"),
+            ("Capabilities", "Rule"),
+        ):
+            with self.subTest(field=field):
+                source = pc.load_source()
+                source[field].pop(key)
+                with self.assertRaises(pc.ContractError):
+                    pc.validate_contract(source)
+                source = pc.load_source()
+                source[field]["Unexpected"] = "extra"
+                with self.assertRaises(pc.ContractError):
+                    pc.validate_contract(source)
+
+    def test_accepted_legacy_contract_still_validates(self):
+        legacy = pc.load_pinned_legacy()
+        self.assertEqual(pc.parse_wl(pc.build_validated_projection(legacy)), legacy)
+
     def test_revision_and_probe_are_bound(self):
         source = pc.load_source()
         bad = dict(source)

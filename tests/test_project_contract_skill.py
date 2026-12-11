@@ -79,6 +79,15 @@ class ProjectContractSkillTests(unittest.TestCase):
             with self.assertRaises(pc.ContractError):
                 skill.build_package(bad, '0.1.0')
 
+    def test_invalid_rule_value_rejected_before_packaging(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / 'contract.yaml'
+            data = pc.load_source()
+            data["Truth"] = {}
+            bad.write_text(pc.yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+            with self.assertRaises(pc.ContractError):
+                skill.build_package(bad, '0.1.0')
+
     def test_invalid_version_rejected(self):
         with self.assertRaises(ValueError):
             skill.build_package(pc.SOURCE, 'latest')
