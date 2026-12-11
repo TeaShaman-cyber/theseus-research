@@ -81,6 +81,8 @@ def verify_model(data: dict) -> dict:
         src, dst, guard = edge["from"], edge["to"], edge["guard"]
         if src not in states or dst not in states or not guard:
             raise FormalError(f"invalid transition: {edge}")
+        if src in terminals:
+            raise FormalError(f"terminal state has outgoing transition: {src}")
         key = (src, dst)
         if key in transition_by_edge:
             raise FormalError(f"duplicate transition: {src}->{dst}")
@@ -103,6 +105,9 @@ def verify_model(data: dict) -> dict:
         raise FormalError(
             f"nonterminals without terminal reachability: {unreachable_terminal}"
         )
+
+    if not _reachable(adjacency, start, success):
+        raise FormalError("SUCCESS must be reachable from start")
 
     missing_required = [
         required
@@ -136,6 +141,10 @@ def verify_model(data: dict) -> dict:
     exhausted_edge = (exhausted_spec["from"], exhausted_spec["to"])
     if return_edge == exhausted_edge:
         raise FormalError("fallback return and exhausted edges must differ")
+    if exhausted_edge[0] != return_edge[0]:
+        raise FormalError("fallback exits must have the same source")
+    if exhausted_edge[1] not in terminals:
+        raise FormalError("fallback exhaustion must lead to a terminal state")
 
     return_transition = transition_by_edge.get(return_edge)
     exhausted_transition = transition_by_edge.get(exhausted_edge)
@@ -151,8 +160,8 @@ def verify_model(data: dict) -> dict:
 
     return_delta = progress.get("return_delta")
     other_delta = progress.get("other_edge_delta")
-    if type(return_delta) is not int or return_delta >= 0:
-        raise FormalError("fallback return must strictly decrease progress rank")
+    if type(return_delta) is not int or return_delta != -1:
+        raise FormalError("fallback return must consume exactly one untried route")
     if type(other_delta) is not int or other_delta != 0:
         raise FormalError("non-fallback transitions must preserve progress rank")
     if return_transition["progress_delta"] != return_delta:
@@ -194,8 +203,8 @@ def verify_model(data: dict) -> dict:
         )
 
     # Termination proof obligation:
-    # every raw graph cycle contains the return edge; that edge strictly decreases
-    # a finite nonnegative rank; all other edges preserve it; at zero the return
+    # every raw graph cycle contains the return edge; that edge decreases by one
+    # a positive, finite nonnegative integer rank; all other edges preserve it; at zero the return
     # edge is disabled and the only fallback exit is terminal exhaustion.
     bounded_fallback = True
 

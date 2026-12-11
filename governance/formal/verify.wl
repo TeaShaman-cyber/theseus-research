@@ -13,6 +13,8 @@ nonterminals = Complement[states, terminals];
 reachesTerminalQ[v_] := AnyTrue[terminals, GraphDistance[graph, v, #] =!= Infinity &];
 allNonterminalsReachTerminal = AllTrue[nonterminals, reachesTerminalQ];
 noDeadlockedNonterminals = AllTrue[nonterminals, VertexOutDegree[graph, #] > 0 &];
+terminalSinks = AllTrue[terminals, VertexOutDegree[graph, #] === 0 &];
+successReachable = IntegerQ[GraphDistance[graph, start, success]];
 
 successRequires = AssociationMap[
   GraphDistance[VertexDelete[graph, #], start, success] === Infinity &,
@@ -49,9 +51,13 @@ exhaustedTransitionValid =
   First[exhaustedTransitions]["progress_delta"] === progress["other_edge_delta"];
 
 fallbackOutgoingExact =
-  Length[fallbackOutgoing] === 2 &&
+  returnSpec["from"] === exhaustedSpec["from"] &&
+  Sort[DirectedEdge[#["from"], #["to"]] & /@ fallbackOutgoing] ===
+    Sort[{returnEdge, DirectedEdge[exhaustedSpec["from"], exhaustedSpec["to"]]}] &&
   returnTransitionValid &&
   exhaustedTransitionValid;
+
+exhaustionTerminal = MemberQ[terminals, exhaustedSpec["to"]];
 
 otherTransitions = Select[
   transitions,
@@ -68,7 +74,7 @@ progressMeasureWellFounded =
   progress["measure"] === "remaining_untried_routes" &&
   progress["domain"] === "finite_nonnegative_integer" &&
   IntegerQ[progress["return_delta"]] &&
-  progress["return_delta"] < 0 &&
+  progress["return_delta"] === -1 &&
   progress["other_edge_delta"] === 0 &&
   progress["return_enabled_when"] === "positive" &&
   progress["exhausted_enabled_when"] === "zero" &&
@@ -89,6 +95,7 @@ fallbackGuardsValid = AllTrue[
 boundedFallback =
   fallbackCycleOnly &&
   fallbackOutgoingExact &&
+  exhaustionTerminal &&
   progressMeasureWellFounded &&
   fallbackGuardsValid;
 
@@ -96,6 +103,9 @@ receipt = <|
   "Revision" -> model["revision"],
   "AllNonterminalsReachTerminal" -> allNonterminalsReachTerminal,
   "NoDeadlockedNonterminals" -> noDeadlockedNonterminals,
+  "TerminalSinks" -> terminalSinks,
+  "SuccessReachable" -> successReachable,
+  "ExhaustionTerminal" -> exhaustionTerminal,
   "SuccessRequires" -> successRequires,
   "FallbackCycleOnly" -> fallbackCycleOnly,
   "FallbackOutgoingExact" -> fallbackOutgoingExact,
@@ -109,6 +119,8 @@ receipt = <|
 pass = And[
   allNonterminalsReachTerminal,
   noDeadlockedNonterminals,
+  terminalSinks,
+  successReachable,
   And @@ Values[successRequires],
   boundedFallback
 ];
