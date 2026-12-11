@@ -299,7 +299,9 @@ def run_doctor(
         "unreachable": unreachable,
     }
 
-DRIFT_ISSUE_TITLE = "Registry drift: Theseus research-line metadata"
+DRIFT_REPOSITORY = "TeaShaman-cyber/theseus-research"
+DRIFT_ISSUE_NUMBER = 7
+DRIFT_ISSUE_TITLE = "Implement GitHub metadata and research-line registry synchronization"
 _DRIFT_DISCLAIMER = (
     "This issue is a drift report. It does not declare any repository part of Theseus."
 )
@@ -357,75 +359,46 @@ def ensure_drift_issue(
     if status not in {"DECLARED_DRIFT", "CANDIDATE_UNDECLARED"}:
         raise ValueError(f"drift issue write not allowed for {status}")
 
-    owner, repo = repository.split("/", 1)
-    base = f"/repos/{owner}/{repo}"
-    issues = []
-    page = 1
-    while True:
-        path = f"{base}/issues?state=open&per_page=100"
-        if page > 1:
-            path += f"&page={page}"
-        batch = transport.request("GET", path)
-        if not isinstance(batch, list):
-            raise GitHubUnavailable(f"unexpected issues payload: {repository}")
-        issues.extend(batch)
-        if len(batch) < 100:
-            break
-        page += 1
+    # Use one pre-existing issue, not list-then-create. GitHub does not
+    # provide unique issue titles or an atomic find-or-create operation.
+    if repository != DRIFT_REPOSITORY:
+        raise ValueError("drift issue repository must be the canonical repository")
+    base = f"/repos/{repository}"
+    number = DRIFT_ISSUE_NUMBER
+    issue_path = f"{base}/issues/{number}"
+    issue_url = f"https://github.com/{repository}/issues/{number}"
+    existing = transport.request("GET", issue_path)
+    if (
+        not isinstance(existing, Mapping)
+        or type(existing.get("number")) is not int
+        or existing["number"] != number
+        or existing.get("title") != DRIFT_ISSUE_TITLE
+        or existing.get("state") != "open"
+        or existing.get("html_url") != issue_url
+        or "pull_request" in existing
+    ):
+        raise GitHubUnavailable(f"canonical drift issue is not available: {repository}#{number}")
 
     body = render_drift_issue_body(report)
-    existing = next(
-        (
-            item
-            for item in issues
-            if isinstance(item, Mapping)
-            and "pull_request" not in item
-            and item.get("title") == DRIFT_ISSUE_TITLE
-            and isinstance(item.get("number"), int)
-        ),
-        None,
-    )
-
-    if existing is not None:
-        number = int(existing["number"])
-        response = transport.request(
-            "POST", f"{base}/issues/{number}/comments", {"body": body}
-        )
-        if not isinstance(response, Mapping) or not isinstance(response.get("id"), int):
-            raise GitHubUnavailable(f"unexpected issue-comment response: {repository}")
-        comment_id = int(response["id"])
-        readback = transport.request("GET", f"{base}/issues/comments/{comment_id}")
-        if (
-            not isinstance(readback, Mapping)
-            or readback.get("id") != comment_id
-            or readback.get("body") != body
-        ):
-            raise GitHubUnavailable(f"drift issue comment readback mismatch: {repository}")
-        return {
-            "action": "commented",
-            "issue_number": number,
-            "issue_url": existing.get("html_url"),
-            "comment_url": readback.get("html_url"),
-        }
-
-    response = transport.request(
-        "POST",
-        f"{base}/issues",
-        {"title": DRIFT_ISSUE_TITLE, "body": body},
-    )
-    if not isinstance(response, Mapping) or not isinstance(response.get("number"), int):
-        raise GitHubUnavailable(f"unexpected issue-create response: {repository}")
-    number = int(response["number"])
-    readback = transport.request("GET", f"{base}/issues/{number}")
+    response = transport.request("POST", f"{issue_path}/comments", {"body": body})
+    if (
+        not isinstance(response, Mapping)
+        or type(response.get("id")) is not int
+        or response["id"] <= 0
+    ):
+        raise GitHubUnavailable(f"unexpected issue-comment response: {repository}")
+    comment_id = response["id"]
+    readback = transport.request("GET", f"{base}/issues/comments/{comment_id}")
     if (
         not isinstance(readback, Mapping)
-        or readback.get("number") != number
-        or readback.get("title") != DRIFT_ISSUE_TITLE
+        or type(readback.get("id")) is not int
+        or readback["id"] != comment_id
         or readback.get("body") != body
     ):
-        raise GitHubUnavailable(f"drift issue readback mismatch: {repository}")
+        raise GitHubUnavailable(f"drift issue comment readback mismatch: {repository}")
     return {
-        "action": "created",
+        "action": "commented",
         "issue_number": number,
-        "issue_url": readback.get("html_url"),
+        "issue_url": issue_url,
+        "comment_url": readback.get("html_url"),
     }

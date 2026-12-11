@@ -3,6 +3,8 @@ import unittest
 
 from tools.registry_doctor import (
     DRIFT_ISSUE_TITLE,
+    GitHubNotFound,
+    GitHubUnavailable,
     ensure_drift_issue,
     render_drift_issue_body,
 )
@@ -19,6 +21,8 @@ class FakeTransport:
         if key not in self.responses:
             raise AssertionError(f"unexpected request: {method} {path}")
         value = self.responses[key]
+        if isinstance(value, Exception):
+            raise value
         return copy.deepcopy(value)
 
 
@@ -49,165 +53,97 @@ def drift_report():
 
 class RegistryIssueTests(unittest.TestCase):
     repository = "TeaShaman-cyber/theseus-research"
-    list_path = "/repos/TeaShaman-cyber/theseus-research/issues?state=open&per_page=100"
-    create_path = "/repos/TeaShaman-cyber/theseus-research/issues"
+    issue_path = "/repos/TeaShaman-cyber/theseus-research/issues/7"
+    comment_path = issue_path + "/comments"
+    readback_path = "/repos/TeaShaman-cyber/theseus-research/issues/comments/55"
 
-    def test_create_once_when_exact_open_issue_missing(self):
-        transport = FakeTransport(
-            {
-                ("GET", self.list_path): [],
-                ("POST", self.create_path): {
-                    "number": 41,
-                    "html_url": "https://github.com/TeaShaman-cyber/theseus-research/issues/41",
-                },
-                ("GET", "/repos/TeaShaman-cyber/theseus-research/issues/41"): {
-                    "number": 41,
-                    "title": DRIFT_ISSUE_TITLE,
-                    "body": render_drift_issue_body(drift_report()),
-                    "html_url": "https://github.com/TeaShaman-cyber/theseus-research/issues/41",
-                },
-            }
-        )
+    def responses(self):
+        return {
+            ("GET", self.issue_path): {
+                "number": 7, "title": DRIFT_ISSUE_TITLE, "state": "open",
+                "html_url": "https://github.com/TeaShaman-cyber/theseus-research/issues/7",
+            },
+            ("POST", self.comment_path): {"id": 55},
+            ("GET", self.readback_path): {
+                "id": 55, "body": render_drift_issue_body(drift_report()),
+                "html_url": "https://github.com/TeaShaman-cyber/theseus-research/issues/7#issuecomment-55",
+            },
+        }
+
+    def test_existing_canonical_issue_gets_one_verified_comment(self):
+        transport = FakeTransport(self.responses())
         result = ensure_drift_issue(self.repository, drift_report(), transport)
-        self.assertEqual("created", result["action"])
+        self.assertEqual("commented", result["action"])
+        self.assertEqual(7, result["issue_number"])
         posts = [call for call in transport.calls if call[0] == "POST"]
         self.assertEqual(1, len(posts))
-        self.assertEqual(DRIFT_ISSUE_TITLE, posts[0][2]["title"])
-        self.assertIn(
-            "This issue is a drift report. It does not declare any repository part of Theseus.",
-            posts[0][2]["body"],
-        )
+        self.assertEqual(self.comment_path, posts[0][1])
+        self.assertIn("This issue is a drift report. It does not declare any repository part of Theseus.",
+                      posts[0][2]["body"])
+        self.assertIn(("GET", self.readback_path, None), transport.calls)
 
-    def test_existing_exact_issue_gets_one_comment(self):
-        comment_path = "/repos/TeaShaman-cyber/theseus-research/issues/12/comments"
-        transport = FakeTransport(
-            {
-                ("GET", self.list_path): [
-                    {"number": 12, "title": DRIFT_ISSUE_TITLE, "html_url": "https://example/12"}
-                ],
-                ("POST", comment_path): {"id": 55, "html_url": "https://example/comment/55"},
-                ("GET", "/repos/TeaShaman-cyber/theseus-research/issues/comments/55"): {
-                    "id": 55,
-                    "body": render_drift_issue_body(drift_report()),
-                    "html_url": "https://example/comment/55",
-                },
-            }
-        )
-        result = ensure_drift_issue(self.repository, drift_report(), transport)
-        self.assertEqual("commented", result["action"])
-        self.assertEqual(12, result["issue_number"])
-        self.assertEqual(1, len([call for call in transport.calls if call[0] == "POST"]))
+    def test_sequential_reports_reuse_same_target(self):
+        transport = FakeTransport(self.responses())
+        for _ in range(2):
+            self.assertEqual(7, ensure_drift_issue(
+                self.repository, drift_report(), transport)["issue_number"])
+        posts = [call for call in transport.calls if call[0] == "POST"]
+        self.assertEqual([self.comment_path, self.comment_path], [call[1] for call in posts])
 
-    def test_existing_issue_on_second_page_is_reused_not_duplicated(self):
-        second_page = self.list_path + "&page=2"
-        comment_path = "/repos/TeaShaman-cyber/theseus-research/issues/212/comments"
-        first_page = [
-            {"number": n, "title": f"Other issue {n}", "html_url": f"https://example/{n}"}
-            for n in range(1, 101)
-        ]
-        transport = FakeTransport(
-            {
-                ("GET", self.list_path): first_page,
-                ("GET", second_page): [
-                    {"number": 212, "title": DRIFT_ISSUE_TITLE, "html_url": "https://example/212"}
-                ],
-                ("POST", comment_path): {"id": 88, "html_url": "https://example/comment/88"},
-                ("GET", "/repos/TeaShaman-cyber/theseus-research/issues/comments/88"): {
-                    "id": 88,
-                    "body": render_drift_issue_body(drift_report()),
-                    "html_url": "https://example/comment/88",
-                },
-            }
-        )
-        result = ensure_drift_issue(self.repository, drift_report(), transport)
-        self.assertEqual("commented", result["action"])
-        self.assertEqual(212, result["issue_number"])
-        self.assertNotIn(("POST", self.create_path), [(m, p) for m, p, _ in transport.calls])
-
-    def test_created_issue_requires_verified_remote_readback(self):
-        issue_path = "/repos/TeaShaman-cyber/theseus-research/issues/41"
-        body = render_drift_issue_body(drift_report())
-        transport = FakeTransport({
-            ("GET", self.list_path): [],
-            ("POST", self.create_path): {"number": 41, "html_url": "https://example/41"},
-            ("GET", issue_path): {"number": 41, "title": DRIFT_ISSUE_TITLE, "body": body, "html_url": "https://example/41"},
-        })
-        result = ensure_drift_issue(self.repository, drift_report(), transport)
-        self.assertEqual("created", result["action"])
-        self.assertIn(("GET", issue_path, None), transport.calls)
-
-    def test_created_issue_rejects_mismatched_remote_readback(self):
-        issue_path = "/repos/TeaShaman-cyber/theseus-research/issues/41"
-        transport = FakeTransport({
-            ("GET", self.list_path): [],
-            ("POST", self.create_path): {"number": 41, "html_url": "https://example/41"},
-            ("GET", issue_path): {"number": 41, "title": "wrong title", "body": "wrong body", "html_url": "https://example/41"},
-        })
-        with self.assertRaisesRegex(Exception, "readback"):
-            ensure_drift_issue(self.repository, drift_report(), transport)
-
-    def test_existing_issue_comment_requires_verified_remote_readback(self):
-        comment_path = "/repos/TeaShaman-cyber/theseus-research/issues/12/comments"
-        comment_readback_path = "/repos/TeaShaman-cyber/theseus-research/issues/comments/55"
-        body = render_drift_issue_body(drift_report())
-        transport = FakeTransport({
-            ("GET", self.list_path): [{"number": 12, "title": DRIFT_ISSUE_TITLE, "html_url": "https://example/12"}],
-            ("POST", comment_path): {"id": 55, "html_url": "https://example/comment/55"},
-            ("GET", comment_readback_path): {"id": 55, "body": body, "html_url": "https://example/comment/55"},
-        })
-        result = ensure_drift_issue(self.repository, drift_report(), transport)
-        self.assertEqual("commented", result["action"])
-        self.assertIn(("GET", comment_readback_path, None), transport.calls)
-
-    def test_existing_issue_comment_rejects_mismatched_remote_readback(self):
-        comment_path = "/repos/TeaShaman-cyber/theseus-research/issues/12/comments"
-        comment_readback_path = "/repos/TeaShaman-cyber/theseus-research/issues/comments/55"
-        transport = FakeTransport({
-            ("GET", self.list_path): [{"number": 12, "title": DRIFT_ISSUE_TITLE, "html_url": "https://example/12"}],
-            ("POST", comment_path): {"id": 55, "html_url": "https://example/comment/55"},
-            ("GET", comment_readback_path): {"id": 55, "body": "wrong body", "html_url": "https://example/comment/55"},
-        })
-        with self.assertRaisesRegex(Exception, "readback"):
-            ensure_drift_issue(self.repository, drift_report(), transport)
-
-    def test_multiple_drift_entries_still_produce_one_write_action(self):
-        transport = FakeTransport(
-            {
-                ("GET", self.list_path): [],
-                ("POST", self.create_path): {"number": 9, "html_url": "https://example/9"},
-                ("GET", "/repos/TeaShaman-cyber/theseus-research/issues/9"): {
-                    "number": 9,
-                    "title": DRIFT_ISSUE_TITLE,
-                    "body": render_drift_issue_body(drift_report()),
-                    "html_url": "https://example/9",
-                },
-            }
-        )
+    def test_multiple_drift_entries_are_in_one_report(self):
+        transport = FakeTransport(self.responses())
         ensure_drift_issue(self.repository, drift_report(), transport)
-        self.assertEqual(1, len([call for call in transport.calls if call[0] == "POST"]))
+        posts = [call for call in transport.calls if call[0] == "POST"]
+        self.assertEqual(1, len(posts))
+        self.assertIn("theseus-needle-lab", posts[0][2]["body"])
+        self.assertIn("theseus-tech-review-graph", posts[0][2]["body"])
 
-    def test_pull_request_with_same_title_is_ignored(self):
-        transport = FakeTransport(
-            {
-                ("GET", self.list_path): [
-                    {
-                        "number": 77,
-                        "title": DRIFT_ISSUE_TITLE,
-                        "pull_request": {"url": "https://api.github.com/pulls/77"},
-                    }
-                ],
-                ("POST", self.create_path): {"number": 78, "html_url": "https://example/78"},
-                ("GET", "/repos/TeaShaman-cyber/theseus-research/issues/78"): {
-                    "number": 78,
-                    "title": DRIFT_ISSUE_TITLE,
-                    "body": render_drift_issue_body(drift_report()),
-                    "html_url": "https://example/78",
-                },
-            }
-        )
-        result = ensure_drift_issue(self.repository, drift_report(), transport)
-        self.assertEqual("created", result["action"])
-        self.assertEqual(78, result["issue_number"])
+    def test_malformed_readback_id_is_not_success(self):
+        responses = self.responses()
+        responses[("GET", self.readback_path)]["id"] = True
+        with self.assertRaisesRegex(GitHubUnavailable, "readback"):
+            ensure_drift_issue(self.repository, drift_report(), FakeTransport(responses))
+
+    def test_missing_issue_is_not_created(self):
+        transport = FakeTransport({("GET", self.issue_path): GitHubNotFound("missing")})
+        with self.assertRaises(GitHubNotFound):
+            ensure_drift_issue(self.repository, drift_report(), transport)
+        self.assertEqual([("GET", self.issue_path, None)], transport.calls)
+
+    def test_invalid_or_closed_target_is_not_replaced(self):
+        for changes in (
+            {"state": "closed"}, {"title": "different"}, {"number": 8},
+            {"number": True}, {"html_url": "https://example/7"},
+            {"pull_request": {}},
+        ):
+            with self.subTest(changes=changes):
+                responses = self.responses()
+                responses[("GET", self.issue_path)].update(changes)
+                transport = FakeTransport(responses)
+                with self.assertRaises(GitHubUnavailable):
+                    ensure_drift_issue(self.repository, drift_report(), transport)
+                self.assertEqual([("GET", self.issue_path, None)], transport.calls)
+
+    def test_comment_readback_mismatch_is_not_success(self):
+        responses = self.responses()
+        responses[("GET", self.readback_path)]["body"] = "wrong body"
+        transport = FakeTransport(responses)
+        with self.assertRaisesRegex(GitHubUnavailable, "readback"):
+            ensure_drift_issue(self.repository, drift_report(), transport)
+
+    def test_invalid_comment_response_is_not_success(self):
+        for value in (True, 0, "55"):
+            with self.subTest(value=value):
+                responses = self.responses()
+                responses[("POST", self.comment_path)] = {"id": value}
+                with self.assertRaises(GitHubUnavailable):
+                    ensure_drift_issue(self.repository, drift_report(), FakeTransport(responses))
+
+    def test_wrong_repository_refuses_without_transport(self):
+        transport = FakeTransport({})
+        with self.assertRaises(ValueError):
+            ensure_drift_issue("owner/other", drift_report(), transport)
+        self.assertEqual([], transport.calls)
 
     def test_pass_refuses_write_before_transport_call(self):
         transport = FakeTransport({})
