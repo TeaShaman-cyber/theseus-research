@@ -6,6 +6,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CALLER = ROOT / ".github/workflows/semantic-advisory.yml"
 SEMDUP = ROOT / ".github/workflows/semantic-semdup-advisory.yml"
+NEEDLE = ROOT / ".github/workflows/semantic-needle-advisory.yml"
 
 
 def workflow(path: Path) -> dict:
@@ -14,10 +15,19 @@ def workflow(path: Path) -> dict:
 
 
 class AdvisoryRoutesTests(unittest.TestCase):
-    def test_pull_request_fanout_excludes_expensive_semdup(self):
+    def test_pull_request_fanout_is_semble_only(self):
         jobs = workflow(CALLER)["jobs"]
-        self.assertEqual(set(jobs), {"semble", "needle"})
+        self.assertEqual(set(jobs), {"semble"})
         self.assertNotIn("semantic-semdup-advisory.yml", CALLER.read_text())
+        self.assertNotIn("semantic-needle-advisory.yml", CALLER.read_text())
+
+    def test_needle_is_retained_as_explicit_reusable_workflow_only(self):
+        w = workflow(NEEDLE)
+        self.assertEqual({"workflow_call"}, set(w["on"]))
+        inputs = w["on"]["workflow_call"]["inputs"]
+        for field in ("base_sha", "head_sha", "task_id"):
+            self.assertEqual("true", inputs[field]["required"])
+            self.assertEqual("string", inputs[field]["type"])
 
     def test_semdup_is_explicit_and_exact_sha_scoped(self):
         w = workflow(SEMDUP)
