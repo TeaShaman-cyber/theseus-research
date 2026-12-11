@@ -3,7 +3,7 @@
 Coordination: [#120](https://github.com/TeaShaman-cyber/theseus-research/issues/120)
 and audit [#164](https://github.com/TeaShaman-cyber/theseus-research/pull/164).
 
-Run `tools/dev/check` with Python dependencies from requirements-dev.txt
+Run `tools/dev/check` with Python dependencies from requirements-dev.lock (generated from requirements-dev.txt with hashes)
 and Biome 2.6.6 available on PATH. The focused entrypoint is
 `tools/dev/json-check`. Repository QA runs the canonical check for non-draft
 PRs and manual dispatch, without write permissions or model-review changes.
