@@ -44,9 +44,14 @@ def main() -> int:
     profiles = json.loads(args.profile.read_text())
     profile = profiles["semdup"]
     manifest = json.loads(args.input_manifest.read_text())
-    out = args.output_dir
+    out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
     receipt_path = out / "receipt.json"
+    # These are invocation-owned output files, never reusable evidence.
+    cold_json = out / "raw-cold.json"
+    warm_json = out / "raw-warm.json"
+    for raw in (cold_json, warm_json):
+        raw.unlink(missing_ok=True)
 
     base_receipt = {
         "schema_version": 1,
@@ -138,7 +143,6 @@ def main() -> int:
             )
             cache_after_cold = _dir_bytes(cache)
 
-            cold_json = out / "raw-cold.json"
             cold_ms = _run(
                 [
                     "semdup",
@@ -160,7 +164,6 @@ def main() -> int:
                 cwd=repo,
                 log=out / "diff-cold.log",
             )
-            warm_json = out / "raw-warm.json"
             warm_ms = _run(
                 [
                     "semdup",
