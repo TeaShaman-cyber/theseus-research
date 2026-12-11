@@ -27,7 +27,12 @@ behavioral branches for five review comments, **not six separate bugs**.
 Together with the [earlier four validator reproductions](pr5-validation-reproducers.json),
 all **nine replied-to PR #5 Codex comments** now have independent
 source-scoped red-before/green-after witnesses. Four final PR #5
-comments have no inline author reply and remain `UNKNOWN`.
+comments have no inline author reply. At this earlier audit checkpoint,
+their remediation was `UNKNOWN`. The subsequent [cross-PR continuity
+audit](2026-10-29-pr5-cross-pr-continuity.md) independently verified four
+accepted-source behavior transitions on merged PR #46 ancestry: three
+bounded corrections and one partial semantic correction. No inline reply
+is still the historical thread observation; it is not a remediation verdict.
 PR #8 still contains design-text revision evidence, not runtime proof.
 
 **Limit:** confirmed historical behavior changes do not demonstrate
