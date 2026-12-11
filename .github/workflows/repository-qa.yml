@@ -1,0 +1,32 @@
+name: Repository QA
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install pinned QA dependencies
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet --only-binary=:all: --require-hashes -r requirements-dev.lock
+          npm install --global --ignore-scripts @biomejs/biome@2.6.6
+      - name: Canonical QA
+        env:
+          QA_BASE_REF: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: bash tools/dev/check

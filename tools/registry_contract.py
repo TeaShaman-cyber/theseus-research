@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import re
 
-import json
 from pathlib import Path
 from typing import Mapping
 
+from tools.strict_json import loads_strict
 from tools.registry_projection import BEGIN_MARKER, END_MARKER
 
 VALID_VISIBILITIES = frozenset({"public", "private-incubation"})
@@ -46,8 +46,7 @@ def _is_github_repository_identity(value: object) -> bool:
 
 
 def load_registry(path: Path) -> dict[str, object]:
-    with path.open("r", encoding="utf-8") as handle:
-        document = json.load(handle)
+    document = loads_strict(path.read_bytes().decode("utf-8"))
     if not isinstance(document, dict):
         raise ValueError("registry root must be object")
     return document

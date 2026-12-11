@@ -1,4 +1,5 @@
 import copy
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -36,6 +37,14 @@ class RegistryContractTests(unittest.TestCase):
             ],
             [line["id"] for line in public_lines(doc)],
         )
+
+    def test_registry_load_rejects_ambiguous_json(self):
+        for raw in ('{"id": 1, "id": 2}', r'{"id": 1, "\u0069d": 2}', '{"id": NaN}'):
+            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "registry.json"
+                path.write_text(raw, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_registry(path)
 
     def test_ids_must_be_single_line_lowercase_slugs(self):
         for bad in ("bad\nid", "Bad-ID", "bad id", "bad_id", "é", "研究", "-foo", "foo--bar", "foo-"):

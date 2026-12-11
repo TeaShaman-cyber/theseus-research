@@ -52,6 +52,9 @@ fi
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 export PYTHONDONTWRITEBYTECODE=1
 
+echo '== strict JSON and Biome =='
+bash tools/dev/json-check
+
 echo '== registry contract =='
 python3 tools/check_registry.py validate
 

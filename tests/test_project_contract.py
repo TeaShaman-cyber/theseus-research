@@ -98,6 +98,19 @@ class ProjectContractV13Tests(unittest.TestCase):
         self.assertEqual(receipt["status"], "PASS")
         self.assertEqual(receipt["revision"], "2026-12-github-routing-v13")
 
+    def test_formal_rejects_noninteger_deltas(self):
+        data = json.loads(formal.MODEL.read_text(encoding="utf-8"))
+        for value in (False, 0.0):
+            for target in ("transition", "declared"):
+                with self.subTest(value=value, target=target):
+                    bad = copy.deepcopy(data)
+                    if target == "transition":
+                        next(e for e in bad["transitions"] if e["progress_delta"] == 0)["progress_delta"] = value
+                    else:
+                        bad["fallback_progress"]["other_edge_delta"] = value
+                    with self.assertRaises(formal.FormalError):
+                        formal.verify_model(bad)
+
     def test_formal_rejects_non_decreasing_fallback_progress(self):
         data = json.loads(formal.MODEL.read_text(encoding="utf-8"))
         bad = copy.deepcopy(data)
