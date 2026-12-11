@@ -9,6 +9,13 @@
 Machine receipt:
 `docs/research/2026-09-20-semantic-qa-r8-ci-integration-receipt.json`
 
+**Erratum (2026-12-11, audit #164):** the original receipt's Semdup
+source SHA has an extra trailing `a`. The intended 40-character identity
+is `829f90ad94f453b73a24e46413202e9ece0b49e8`, consistent with the
+frozen profile and R3 pilot receipt. The original R8 JSON bytes are
+retained as historical evidence. This correction does not reverify the
+expired package or imply renewed Semdup maintenance.
+
 ## Operational shape
 
 Routine semantic QA no longer recompiles or resolves the tools on every PR.
