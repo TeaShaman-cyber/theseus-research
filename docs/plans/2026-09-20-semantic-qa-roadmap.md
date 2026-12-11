@@ -8,7 +8,7 @@
 
 **Graph snapshot:** `docs/plans/2026-09-20-semantic-qa-roadmap.json`
 
-**Graph SHA-256:** `00ab191eeb29510350943d41320fd3ebd79148381838ef04b26189fff84e7ac3`
+**Graph SHA-256:** `1cfcd8a9b1b7089125d9daee28cf8c30f2e452c598868b7b75f3dda146cb2c00`
 
 ## Goal
 
