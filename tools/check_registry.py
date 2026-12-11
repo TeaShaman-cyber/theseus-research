@@ -11,13 +11,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.registry_contract import load_registry, validate_registry
-from tools.registry_doctor import GitHubUnavailable, UrllibGitHubTransport, ensure_drift_issue, run_doctor
+from tools.registry_doctor import DRIFT_REPOSITORY, GitHubUnavailable, UrllibGitHubTransport, ensure_drift_issue, run_doctor
 from tools.registry_projection import projection_matches, render_table, replace_projection
 
 REGISTRY = ROOT / "registry" / "research-lines.json"
 README_EN = ROOT / "README.md"
 README_RU = ROOT / "README.ru.md"
-DRIFT_REPOSITORY = "TeaShaman-cyber/theseus-research"
 
 
 def _dump(payload: object) -> str:
