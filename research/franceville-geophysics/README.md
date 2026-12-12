@@ -8,11 +8,12 @@ deep-time magnetic field or a demonstrated interpretation of subsurface structur
 
 - Recovered historical extent: longitude 11–15° E, latitude 3° S–0°,
   WGM2012 2-arc-minute gridline registration, 121 × 91 = 11,011 nodes per field.
-- Original October archive and source hashes are unavailable. Historical numerical
-  checkpoints below are recovered claims, **not independently reproduced**.
+- Original October archive and hashes remain unavailable. The 15-point historical
+  Bouguer and isostatic profiles have now been independently recomputed from BGI
+  WGM2012, agreeing at 0.00415 and 0.00364 mGal RMSE, respectively.
 - New magnetic coverage audit executed against an actual downloaded GMT tile.
-- Boundary sensitivity quantified on the alternative IGPP free-air v33 model,
-  not on WGM2012.
+- Boundary sensitivity quantified on all three original WGM2012 grids and on
+  the alternative IGPP free-air v33 model.
 - No regional magnetic interpolation, gravity/magnetic inversion, or inference
   about ancient conditions is justified by this checkpoint.
 
@@ -23,8 +24,10 @@ complete spherical Bouguer, complete spherical isostatic (Airy–Heiskanen, Tc=3
 and surface free-air (Molodenski) anomalies, in mGal.
 [Regional extraction](https://bgi.obs-mip.fr/data-products/outils/wgm2012-visualizationextraction/).
 The current official export form requests researcher/institution information.
-The original regional grid has not been downloaded in this session; no fabricated
-registration information was submitted. See also [BGI terms](https://bgi.obs-mip.fr/data-products/terms-of-use/).
+The [historical BGI download page](https://bgi.obs-mip.fr/data-products/grids-and-models/wgm2012-global-model/)
+listed direct public NetCDF grids. All three are still accessible by HTTPS from
+CDN. No registration information was submitted. See also
+[BGI terms](https://bgi.obs-mip.fr/data-products/terms-of-use/).
 
 Magnetics: [EMAG2v3](https://doi.org/10.7289/V5H70CVX), Meyer et al. (2017),
 via the [GMT magnetic dataset](https://www.generic-mapping-tools.org/remote-datasets/earth-mag.html).
@@ -42,10 +45,11 @@ The following commands use an isolated uv environment and a caller-managed scrat
 directory. Do not commit raw downloads or generated NPZ files.
 
 ```sh
+cd research/franceville-geophysics
 mkdir -p /tmp/franceville-inputs
 curl -fL 'https://oceania.generic-mapping-tools.org/server/earth/earth_mag4km/earth_mag4km_02m_p/S30E000.earth_mag4km_02m_p.jp2' -o /tmp/franceville-inputs/emag2.jp2
 echo '0383ba96af8240377930706c846f279aa55ecad1ec852069a131473e3b9b7a4a  /tmp/franceville-inputs/emag2.jp2' | sha256sum -c -
-uv run --python 3.12 --no-project --with-requirements requirements.txt python -m unittest -v test_baseline test_edge_sensitivity
+uv run --python 3.12 --no-project --with-requirements requirements.txt python -m unittest -v test_baseline test_edge_sensitivity test_wgm_range
 research_dir="$PWD"
 cd /tmp/franceville-inputs
 uv run --python 3.12 --no-project --with-requirements "$research_dir/requirements.txt" python "$research_dir/baseline.py" magnetic
@@ -118,10 +122,52 @@ scales are angular, not a claim of exact metric isotropy. This experiment
 quantifies the edge effect for one modern gravity model; it does not
 establish the same error magnitude for WGM2012.
 
-## Historical numerical checkpoints (unverified)
+## Original WGM2012 recovery and boundary sensitivity
+
+From repository root:
+
+```sh
+cd research/franceville-geophysics
+uv run --python 3.12 --no-project --with-requirements requirements.txt python wgm_range.py
+```
+
+The script uses fixed BGI URLs, HTTP 206 with checked Content-Range, strong
+ETag consistency and bounded reads. It parses the actual CDF-1 header,
+validates 10801 × 5401 float32 gridline geometry and coordinates, then reads
+only the latitude band needed for the padded rectangle. No global file is
+written. Total source payload: 43,294,788 bytes (three fields, each
+14,431,596 bytes), versus 700,231,116 bytes for the complete global grids.
+The regional grid (7–19° E, 7° S–4° N) is 361 × 331 nodes, with a 4°
+margin, cropped to 121 × 91 after filtering. Exact URLs, byte ranges, ETags
+and SHA-256 digests of retrieved ranges are in wgm-range-results.json.
+These hashes attest to the retrieved ranges, not to the full files.
+The initial calculation and replay with a different HTTP client produced
+byte-identical JSON; both use the same SciPy Gaussian implementation. This
+is a reproducibility check, not independent physical validation.
+
+At sigma 0.5°, comparison of crop-first versus padded filtering:
+
+| Field | RMSE (mGal) | Max abs (mGal) | Sign flips (%) |
+| --- | ---: | ---: | ---: |
+| Bouguer | 1.776 | 9.620 | 4.795 |
+| Isostatic | 3.254 | 12.370 | 11.607 |
+| Free air | 3.989 | 16.148 | 7.710 |
+
+At all three scales the padded reflect and nearest results are exactly equal
+within the core. The 15-point historical crop-first Bouguer/isostatic profiles
+are reproduced within rounding precision. At sigma 0.5° the positive structure
+near 13.4–13.6° E and negative structure near 14.2–14.4° E persist after
+padding, in both Bouguer and isostatic fields. At 13.2° E the Bouguer
+residual remains modest and negative (-0.85 mGal); the isostatic residual
+is -3.39 mGal. These are sample points on the historical profile, not
+site-specific measurements. The two corrected fields are not independent.
+No claim of a unique geological source follows from these patterns.
+
+## Historical numerical checkpoints (rounded archive values)
 
 The prior experiment reported a residual profile along 1.4° S at sigma 0.5°.
-Values below are rounded archival results, not current measurements.
+Values below are rounded archival results, not current measurements. The new
+calculation independently reproduces this profile to the reported precision.
 
 | Longitude E | Bouguer residual (mGal) | Isostatic residual (mGal) |
 | --- | ---: | ---: |
@@ -147,9 +193,9 @@ independent measurements. Spatial correspondence does not prove a causal link.
 
 ## Next evidence
 
-- Obtain the original regional WGM2012 numeric exports and a sufficiently padded
-  window. Compare historical checkpoints, record source hashes, and test boundary
-  sensitivity. Do not claim exact reproduction before this.
+- Original WGM2012 recovery and profile comparison completed. Next, quantify
+  spatial agreement with independently mapped geological structures, using
+  geological controls and not interpreting a single profile as causal evidence.
 - Investigate availability of local survey data behind Simon Fleury's 2011
   study, *Magnetic method for multi-scale exploration of the Franceville Basin*
   ([bibliographic record](https://www.oieau.fr/eaudoc/oai/Magnetic-method-multi-scale-exploration-Franceville-Basin)).

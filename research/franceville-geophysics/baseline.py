@@ -44,8 +44,8 @@ def grid_from_xyz(xyz):
     if min(len(lon), len(lat)) < 2:
         raise ValueError("Expected two-dimensional grid")
     for axis in (lon, lat):
-        delta = np.diff(axis)
-        if not np.allclose(delta, np.median(delta), atol=1e-4, rtol=0):
+        ideal = np.linspace(axis[0], axis[-1], axis.size)
+        if not np.allclose(axis, ideal, atol=1e-4, rtol=0):
             raise ValueError("Irregular coordinate spacing")
     cells = iy * len(lon) + ix
     if len(cells) != len(lon) * len(lat) or len(np.unique(cells)) != len(cells):

@@ -19,6 +19,21 @@ class BaselineTests(unittest.TestCase):
         np.testing.assert_array_equal(lat, [0, 1])
         np.testing.assert_array_equal(z, [[1, 2], [3, 4]])
 
+    def test_four_decimal_gridline_coordinates(self):
+        x, y = np.meshgrid(
+            np.round(np.linspace(11, 15, 121), 4), np.round(np.linspace(-3, 0, 91), 4)
+        )
+        lon, lat, z = grid_from_xyz(
+            np.column_stack((x.ravel(), y.ravel(), (x + y).ravel()))
+        )
+        self.assertEqual(z.shape, (91, 121))
+        np.testing.assert_allclose(z, lat[:, None] + lon[None, :])
+
+    def test_cumulative_axis_distortion_rejected(self):
+        x, y = np.meshgrid([0, 1, 2.001, 3], [0, 1])
+        with self.assertRaises(ValueError):
+            grid_from_xyz(np.column_stack((x.ravel(), y.ravel(), (x + y).ravel())))
+
     def test_duplicate_or_incomplete_grid_rejected(self):
         for xyz in (
             [[0, 0, 1], [1, 0, 2], [0, 1, 3]],
