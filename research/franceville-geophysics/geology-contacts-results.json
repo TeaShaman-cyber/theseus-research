@@ -1,0 +1,335 @@
+{
+  "map_source": "https://services.arcgis.com/v01gqwM5QqNysAAi/ArcGIS/rest/services/Africa_Geology/FeatureServer/2/query",
+  "map_query": {
+    "where": "1=1",
+    "geometry": "11,-3,15,0",
+    "geometryType": "esriGeometryEnvelope",
+    "inSR": 4326,
+    "outSR": 4326,
+    "spatialRel": "esriSpatialRelIntersects",
+    "outFields": "OBJECTID,GLG"
+  },
+  "map_response_sha256": "3c33deae6956872f05934b3c46328f64ec2ead25bfa673f0065b4a5224ce73d5",
+  "map_features": 7,
+  "class_counts": {
+    "K": 122,
+    "QT": 2493,
+    "Qe": 41,
+    "pCm": 8355
+  },
+  "unclassified_count": 0,
+  "overlap_count": 0,
+  "contact_nodes": 520,
+  "approximate_grid_step_km_lat_lon": [
+    3.69,
+    3.71
+  ],
+  "results": [
+    {
+      "field": "Bouguer",
+      "source_range_sha256": "474f9ed43fa4362c73833d8f28a0eea467857e299be64dbe8ca00e4a4e51c0b7",
+      "sigma_deg": 0.25,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.6105936207137084,
+          "far_median_mgal_per_km": 0.6639776484897977,
+          "median_ratio": 0.9195996613778942
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.5975693489349652,
+          "far_median_mgal_per_km": 0.6758506548426126,
+          "median_ratio": 0.8841736627067749
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.5950042526073527,
+          "far_median_mgal_per_km": 0.6993230549045525,
+          "median_ratio": 0.8508288814939216
+        }
+      ]
+    },
+    {
+      "field": "Bouguer",
+      "source_range_sha256": "474f9ed43fa4362c73833d8f28a0eea467857e299be64dbe8ca00e4a4e51c0b7",
+      "sigma_deg": 0.5,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.6500524578290222,
+          "far_median_mgal_per_km": 0.6913377099278584,
+          "median_ratio": 0.9402820770428618
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.626621467957212,
+          "far_median_mgal_per_km": 0.704797477267104,
+          "median_ratio": 0.8890801800071357
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.6203207329367193,
+          "far_median_mgal_per_km": 0.7299396955974837,
+          "median_ratio": 0.8498246316484582
+        }
+      ]
+    },
+    {
+      "field": "Bouguer",
+      "source_range_sha256": "474f9ed43fa4362c73833d8f28a0eea467857e299be64dbe8ca00e4a4e51c0b7",
+      "sigma_deg": 1.0,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.6553766370728329,
+          "far_median_mgal_per_km": 0.7077924124090342,
+          "median_ratio": 0.9259447057961534
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.6425711626790719,
+          "far_median_mgal_per_km": 0.7194657199605232,
+          "median_ratio": 0.8931226948718689
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.635997676470102,
+          "far_median_mgal_per_km": 0.7408425646151691,
+          "median_ratio": 0.8584788548164362
+        }
+      ]
+    },
+    {
+      "field": "Isostatic",
+      "source_range_sha256": "86060a2e03df0a31a30a121624ee3c014d502478b9adfd5b888d982194aa166e",
+      "sigma_deg": 0.25,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.6132546149051984,
+          "far_median_mgal_per_km": 0.6682644545543739,
+          "median_ratio": 0.9176825293126532
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.5951782593630619,
+          "far_median_mgal_per_km": 0.6818291412369105,
+          "median_ratio": 0.8729140826737697
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.5949966620625652,
+          "far_median_mgal_per_km": 0.7043333114795138,
+          "median_ratio": 0.8447657555947802
+        }
+      ]
+    },
+    {
+      "field": "Isostatic",
+      "source_range_sha256": "86060a2e03df0a31a30a121624ee3c014d502478b9adfd5b888d982194aa166e",
+      "sigma_deg": 0.5,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.6390918709086707,
+          "far_median_mgal_per_km": 0.6900855407743696,
+          "median_ratio": 0.9261052915143287
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.6255096132867706,
+          "far_median_mgal_per_km": 0.7017617941807279,
+          "median_ratio": 0.8913417892990627
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.6186210396649547,
+          "far_median_mgal_per_km": 0.7257705634486548,
+          "median_ratio": 0.8523644672573161
+        }
+      ]
+    },
+    {
+      "field": "Isostatic",
+      "source_range_sha256": "86060a2e03df0a31a30a121624ee3c014d502478b9adfd5b888d982194aa166e",
+      "sigma_deg": 1.0,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.6526581562115249,
+          "far_median_mgal_per_km": 0.7033252082831614,
+          "median_ratio": 0.9279607051262725
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.6413282417108505,
+          "far_median_mgal_per_km": 0.7164163157642196,
+          "median_ratio": 0.895189330001131
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.6342798437519463,
+          "far_median_mgal_per_km": 0.7432113298241507,
+          "median_ratio": 0.8534313435480345
+        }
+      ]
+    },
+    {
+      "field": "Freeair",
+      "source_range_sha256": "e61d70285d52dbb8c65f6fd32465167b8ae577aa17da8bcb4193a7a37f6d3e75",
+      "sigma_deg": 0.25,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.6942711568116822,
+          "far_median_mgal_per_km": 0.7549055537964988,
+          "median_ratio": 0.9196794927790901
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.6616557846823008,
+          "far_median_mgal_per_km": 0.7803062861240375,
+          "median_ratio": 0.8479436811523058
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.6275920564275792,
+          "far_median_mgal_per_km": 0.8002818647073406,
+          "median_ratio": 0.7842137678042806
+        }
+      ]
+    },
+    {
+      "field": "Freeair",
+      "source_range_sha256": "e61d70285d52dbb8c65f6fd32465167b8ae577aa17da8bcb4193a7a37f6d3e75",
+      "sigma_deg": 0.5,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.7279304617113856,
+          "far_median_mgal_per_km": 0.7976865583873505,
+          "median_ratio": 0.9125519968432365
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.6900131146673356,
+          "far_median_mgal_per_km": 0.8268158583373924,
+          "median_ratio": 0.8345426707886962
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.6596812368417972,
+          "far_median_mgal_per_km": 0.8499802159590133,
+          "median_ratio": 0.776113637065651
+        }
+      ]
+    },
+    {
+      "field": "Freeair",
+      "source_range_sha256": "e61d70285d52dbb8c65f6fd32465167b8ae577aa17da8bcb4193a7a37f6d3e75",
+      "sigma_deg": 1.0,
+      "bands": [
+        {
+          "near_km": 10,
+          "far_km": 30,
+          "near_count": 1405,
+          "far_count": 7748,
+          "near_median_mgal_per_km": 0.7411233696342392,
+          "far_median_mgal_per_km": 0.8373172725361949,
+          "median_ratio": 0.8851165429675314
+        },
+        {
+          "near_km": 15,
+          "far_km": 45,
+          "near_count": 1940,
+          "far_count": 7012,
+          "near_median_mgal_per_km": 0.7041240009499362,
+          "far_median_mgal_per_km": 0.864121229320466,
+          "median_ratio": 0.8148440022746003
+        },
+        {
+          "near_km": 20,
+          "far_km": 60,
+          "near_count": 2437,
+          "far_count": 6588,
+          "near_median_mgal_per_km": 0.6727868418502709,
+          "far_median_mgal_per_km": 0.8881857901041424,
+          "median_ratio": 0.7574843567035503
+        }
+      ]
+    }
+  ]
+}
