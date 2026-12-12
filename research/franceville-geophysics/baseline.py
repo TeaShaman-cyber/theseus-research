@@ -12,6 +12,18 @@ STEP = 1.0 / 30.0
 EMAG_SCALE = 0.4
 EMAG_OFFSET = 2600.0
 EMAG_NODATA = -32768
+FIELDS = ("bouguer", "isostatic", "free-air")
+INPUT_NAMES = frozenset(("emag2.jp2", "faa-v33.jp2", "bouguer.xyz", "isostatic.xyz", "free-air.xyz"))
+
+
+def local_input(root, name):
+    """Select a known scientific input in an operator-controlled scratch directory."""
+    if name not in INPUT_NAMES:
+        raise ValueError("Unexpected input name")
+    path = root / name
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Expected a regular, non-symlink input file")
+    return path
 
 
 def decode_magnetic(raw):
@@ -133,7 +145,8 @@ def gravity(path, skiprows, output):
         arrays["planar"] = result["planar"]
         arrays[f"gaussian_{sigma:g}deg"] = result["gaussian"]
     if output is not None:
-        np.savez_compressed(output, **arrays)
+        with output.open("xb") as stream:
+            np.savez_compressed(stream, **arrays)
     return {
         "sha256": file_hash(path),
         "region_w_s_e_n": REGION,
@@ -147,16 +160,19 @@ def gravity(path, skiprows, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    mag = sub.add_parser("magnetic")
-    mag.add_argument("tile", type=Path)
+    sub.add_parser("magnetic")
     grav = sub.add_parser("gravity")
-    grav.add_argument("xyz", type=Path)
+    grav.add_argument("field", choices=FIELDS)
     grav.add_argument("--skiprows", type=int, default=0)
-    grav.add_argument("--output", type=Path)
+    grav.add_argument("--write-npz", action="store_true")
     args = parser.parse_args()
-    result = magnetic(args.tile) if args.command == "magnetic" else gravity(
-        args.xyz, args.skiprows, args.output
-    )
+    root = Path.cwd()
+    if args.command == "magnetic":
+        result = magnetic(local_input(root, "emag2.jp2"))
+    else:
+        source = local_input(root, args.field + ".xyz")
+        output = root / (args.field + ".npz") if args.write_npz else None
+        result = gravity(source, args.skiprows, output)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

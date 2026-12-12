@@ -1,0 +1,50 @@
+{
+  "dataset": "GMT IGPP Earth Free Air Gravity Anomalies v33 02m pixel",
+  "sha256": "63c204882dace0578c09e564369f477e3639771926e6f24309ee14761c3ef1af",
+  "region_w_s_e_n": [
+    11.0,
+    -3.0,
+    15.0,
+    0.0
+  ],
+  "padded_region_w_s_e_n": [
+    7.0,
+    -7.0,
+    19.0,
+    4.0
+  ],
+  "scale": 0.025,
+  "offset": 300.0,
+  "nodata": -32768,
+  "core_cells": 10800,
+  "filter": "reflect, truncate=4; padded reflect versus nearest control",
+  "results": [
+    {
+      "sigma_deg": 0.25,
+      "rmse_mgal": 2.39095953279391,
+      "max_abs_mgal": 17.022560699881222,
+      "sign_flip_fraction": 0.047962962962962964,
+      "sign_flip_both_ge_1_mgal_fraction": 0.021574074074074075,
+      "padded_rms_mgal": 8.12586810088202,
+      "outer_mode_max_abs_mgal": 0.0
+    },
+    {
+      "sigma_deg": 0.5,
+      "rmse_mgal": 4.04486594607852,
+      "max_abs_mgal": 16.263003969264084,
+      "sign_flip_fraction": 0.08055555555555556,
+      "sign_flip_both_ge_1_mgal_fraction": 0.04092592592592593,
+      "padded_rms_mgal": 12.46577513812831,
+      "outer_mode_max_abs_mgal": 0.0
+    },
+    {
+      "sigma_deg": 1.0,
+      "rmse_mgal": 6.923750500119014,
+      "max_abs_mgal": 15.31158011722998,
+      "sign_flip_fraction": 0.16361111111111112,
+      "sign_flip_both_ge_1_mgal_fraction": 0.10194444444444445,
+      "padded_rms_mgal": 16.92968532042636,
+      "outer_mode_max_abs_mgal": 0.0
+    }
+  ]
+}
