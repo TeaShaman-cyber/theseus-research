@@ -117,3 +117,62 @@ Fit the joint observables under these constraints and compare competing
 histories. Do not equate conditional mathematical identifiability with a
 unique geological explanation. The separate Figshare endpoint returned
 404 in the earlier check; 35 observations were available in the Zenodo archive.
+
+
+## Conditional inverse fit with a suppressed marine pulse
+
+Run inverse.py from the same scratch directory with the pinned archive
+and requirements. The script constructs the affine map from 33 noninitial
+source amplitudes to EF and isotope moments, divides the moments by EF,
+and fits the original three measured channels (EF, MIF, MDF) using
+scipy.optimize.least_squares with an analytic Jacobian. The Jacobian is
+checked against finite differences and prediction against the independent
+forward integrator. Initial sources, age mapping, transfer rates, isotope
+end-members and knot times are fixed. Each noninitial amplitude is bounded
+below by 0.00001 tonnes/model year; aerial input is capped at 100000.
+These are numerical/exploratory bounds, not derived geological limits.
+
+Residuals are divided by the RMSE of the published history in each
+channel (0.76584, 0.05063, 0.28266); the mean of squared scaled residuals
+is compared. This is a descriptive loss, NOT a chi-squared statistic.
+The MDF residual scale is additionally multiplied by 0.5 or 2 to examine
+weight sensitivity. Fit results are local optimizer solutions; no global
+optimality or significance claim is made. All 21 optimizations returned
+success. All use the same 35 observations for fitting and evaluation.
+
+For the nominal residual scales:
+
+| Scenario | Mean scaled squared residual |
+| --- | ---: |
+| Published forcing (not refitted) | 1.00000 |
+| All three histories refitted, broad caps | 0.71180 |
+| Marine capped at 300, broad weathering cap | 0.82661 |
+| Marine unrestricted within broad cap, weathering capped at 500 | 0.71928 |
+| Marine capped at 300, weathering capped at 500 | 1.03187 |
+| Marine capped at 300, weathering capped at 1000 | 0.91168 |
+| Marine capped at 300, weathering capped at 2000 | 0.83098 |
+
+The no-marine-enhancement fit with broad weathering cap has peak source
+fluxes approximately 9390, 300, 2623 tonnes/model year (aerial, marine,
+weathering), versus published 11400, 4500, 500. The constrained fit is
+worse than the freely refitted one but better than the unrefitted published
+forcing under this descriptive loss. The latter ordering holds for all
+three tested MDF weights. A flexible 33-parameter fit is not a fair
+out-of-sample model comparison. Do not equate its improved in-sample fit
+with geological plausibility or with rejection of the published scenario.
+
+Independent geological evidence matters here:
+[Chi Fru et al. (2025)](https://doi.org/10.1038/s41467-025-59760-9)
+reports hydrothermal signatures in FB1c and FC, and strong continental
+weathering in FB2b (CIA > 80). This supports stratigraphic differentiation
+of the processes, not a quantitative upper bound on Hg weathering flux.
+The CIA is a degree-of-alteration indicator, not tonnes of Hg per year.
+See also [Chi Fru et al. (2024)](https://doi.org/10.1016/j.precamres.2024.107453)
+on hydrothermal nutrient enrichment. These different geochemical
+observables must not be treated as statistically independent samples
+without establishing shared samples and provenance.
+
+No numerical weathering cap has been validated from those proxies.
+Individual observation/age errors, held-out predictive performance and
+transport/end-member uncertainty remain unassessed. The exact conditional
+fit results are in inverse-results.json.
