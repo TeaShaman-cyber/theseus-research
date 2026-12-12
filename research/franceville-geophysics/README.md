@@ -49,7 +49,7 @@ cd research/franceville-geophysics
 mkdir -p /tmp/franceville-inputs
 curl -fL 'https://oceania.generic-mapping-tools.org/server/earth/earth_mag4km/earth_mag4km_02m_p/S30E000.earth_mag4km_02m_p.jp2' -o /tmp/franceville-inputs/emag2.jp2
 echo '0383ba96af8240377930706c846f279aa55ecad1ec852069a131473e3b9b7a4a  /tmp/franceville-inputs/emag2.jp2' | sha256sum -c -
-uv run --python 3.12 --no-project --with-requirements requirements.txt python -m unittest -v test_baseline test_edge_sensitivity test_wgm_range
+uv run --python 3.12 --no-project --with-requirements requirements.txt python -m unittest -v test_baseline test_edge_sensitivity test_wgm_range test_geology_contacts
 research_dir="$PWD"
 cd /tmp/franceville-inputs
 uv run --python 3.12 --no-project --with-requirements "$research_dir/requirements.txt" python "$research_dir/baseline.py" magnetic
@@ -155,7 +155,11 @@ At sigma 0.5°, comparison of crop-first versus padded filtering:
 
 At all three scales the padded reflect and nearest results are exactly equal
 within the core. The 15-point historical crop-first Bouguer/isostatic profiles
-are reproduced within rounding precision. At sigma 0.5° the positive structure
+show close numerical agreement (RMSE 0.00415 and 0.00364 mGal; maximum
+absolute discrepancies 0.00860 and 0.00657 mGal, respectively). Four Bouguer
+and three isostatic points differ after rounding to two decimals. The cause
+of the residual discrepancy is unresolved; exact historical source identity
+is not established. At sigma 0.5° the positive structure
 near 13.4–13.6° E and negative structure near 14.2–14.4° E persist after
 padding, in both Bouguer and isostatic fields. At 13.2° E the Bouguer
 residual remains modest and negative (-0.85 mGal); the isostatic residual
@@ -167,7 +171,8 @@ No claim of a unique geological source follows from these patterns.
 
 The prior experiment reported a residual profile along 1.4° S at sigma 0.5°.
 Values below are rounded archival results, not current measurements. The new
-calculation independently reproduces this profile to the reported precision.
+calculation closely reproduces this profile; see the unresolved numerical
+differences reported above.
 
 | Longitude E | Bouguer residual (mGal) | Isostatic residual (mGal) |
 | --- | ---: | ---: |
@@ -191,11 +196,56 @@ Historical work noted a regional structure, not a stable local gravity extremum.
 Bouguer and isostatic anomalies are related transforms of the same model, not
 independent measurements. Spatial correspondence does not prove a causal link.
 
+## Broad regional geology contact diagnostic
+
+The [USGS geology layer](https://services.arcgis.com/v01gqwM5QqNysAAi/ArcGIS/rest/services/Africa_Geology/FeatureServer/2)
+of [Persits et al.](https://doi.org/10.3133/ofr97470A) is a coarse age-unit map.
+It is an ancestor of the [BGS Africa Groundwater Atlas geology map](https://earthwise.bgs.ac.uk/index.php/Africa_Groundwater_Atlas_Hydrogeology_Maps),
+not an independent second geological map. The BGS Gabon ZIP download failed
+with a connection reset, so the public USGS geology layer was used instead.
+
+From repository root:
+
+```sh
+cd research/franceville-geophysics
+uv run --python 3.12 --no-project --with-requirements requirements.txt python geology_contacts.py
+```
+
+The live map query was count-checked (7 polygon features, four age classes).
+Rasterize at WGM2012 node centers; 11,011 classified nodes, zero overlaps or
+unclassified nodes. Mark adjacent differing valid age labels; 520 contact
+nodes. Distances are approximate local planar distances to these raster
+contact nodes, not to individually surveyed faults. Evaluate the magnitude
+of the horizontal gradient of padded Gaussian high-pass residuals. Use median
+gradient in the near band divided by that in a disjoint far band. Approximate
+grid steps are 3.69 km north–south and 3.71 km east–west. This is descriptive;
+no independent-cell p-values, no causal or site-specific interpretation.
+
+At sigma 0.5 degrees with near <=15 km and far >=45 km:
+
+| Field | Near median (mGal/km) | Far median (mGal/km) | Near/far |
+| --- | ---: | ---: | ---: |
+| Bouguer | 0.627 | 0.705 | 0.889 |
+| Isostatic | 0.626 | 0.702 | 0.891 |
+| Free air | 0.690 | 0.827 | 0.835 |
+
+Across all 27 combinations (three fields, three Gaussian scales, three
+predeclared-for-the-script distance-band pairs 10/30, 15/45, 20/60 km),
+ratios are 0.758–0.940. The simple broad-contact enrichment hypothesis
+is not supported by this descriptive comparison. Bands and scales were
+selected during this exploratory study; this is not a preregistered test.
+Age classes, regional trends, source correlation, and map generalization
+confound the comparison. The map is not detailed enough to test individual
+faults. The outputs in geology-contacts-results.json are aggregate only;
+no geometry is redistributed.
+
 ## Next evidence
 
-- Original WGM2012 recovery and profile comparison completed. Next, quantify
-  spatial agreement with independently mapped geological structures, using
-  geological controls and not interpreting a single profile as causal evidence.
+- Original WGM2012 recovery and broad regional age-contact comparison completed.
+  A higher-resolution geological map is needed for finer geological interpretation.
+  The 2026 study [Tectonic evolution of the Paleoproterozoic Francevillian Basin](https://doi.org/10.1016/j.epsl.2026.119947)
+  offers independent geochronological constraints on regional basin evolution,
+  but does not independently validate the modern potential-field anomalies.
 - Investigate availability of local survey data behind Simon Fleury's 2011
   study, *Magnetic method for multi-scale exploration of the Franceville Basin*
   ([bibliographic record](https://www.oieau.fr/eaudoc/oai/Magnetic-method-multi-scale-exploration-Franceville-Basin)).

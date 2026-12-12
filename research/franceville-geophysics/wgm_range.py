@@ -135,7 +135,7 @@ def header(buf):
     return dims, out
 
 
-def run(field):
+def load_grid(field):
     if field not in FIELDS:
         raise ValueError("Unknown WGM field")
     url = BASE.format(field)
@@ -188,11 +188,35 @@ def run(field):
         )
     ):
         raise ValueError("Unexpected WGM source layout")
+    provenance = {
+        "field": field,
+        "url": url,
+        "etag": tag,
+        "total_bytes": size,
+        "header_range": [0, len(h) - 1],
+        "header_sha256": hashlib.sha256(h).hexdigest(),
+        "data_range": [start, stop],
+        "data_sha256": hashlib.sha256(data).hexdigest(),
+        "bytes_transferred": len(h) + len(data),
+        "padded_shape": list(z.shape),
+        "original_core_stats": {"min": float(core.min()), "max": float(core.max())},
+    }
+    return xc, yc, z, provenance
+
+
+def run(field):
+    xc, yc, z, provenance = load_grid(field)
+    s = (slice(120, 211), slice(120, 241))
+    core = z[s]
+
+    def ix(a, p):
+        return int(np.argmin(abs(a - p)))
+
     profile_lons = np.linspace(12, 14.8, 15)
     pidx = [ix(xc[120:241], p) for p in profile_lons]
     row = ix(yc[120:211], -1.4)
     reports = []
-    for sigma in (0.25, 0.5, 1.0):
+    for index, sigma in enumerate((0.25, 0.5, 1.0)):
         pad = (z - gaussian_filter(z, sigma * 30, mode="reflect", truncate=4))[s]
         other = (z - gaussian_filter(z, sigma * 30, mode="nearest", truncate=4))[s]
         small = core - gaussian_filter(core, sigma * 30, mode="reflect", truncate=4)
@@ -210,25 +234,12 @@ def run(field):
             "small_profile_mgal": small[row, pidx].tolist(),
             "padded_profile_mgal": pad[row, pidx].tolist(),
         }
-        if sigma == 0.5 and field in HIST:
+        if index == 1 and field in HIST:
             report["historical_small_profile_rmse_mgal"] = float(
                 np.sqrt(np.mean((small[row, pidx] - HIST[field]) ** 2))
             )
         reports.append(report)
-    return {
-        "field": field,
-        "url": url,
-        "etag": tag,
-        "total_bytes": size,
-        "header_range": [0, len(h) - 1],
-        "header_sha256": hashlib.sha256(h).hexdigest(),
-        "data_range": [start, stop],
-        "data_sha256": hashlib.sha256(data).hexdigest(),
-        "bytes_transferred": len(h) + len(data),
-        "padded_shape": list(z.shape),
-        "original_core_stats": {"min": float(core.min()), "max": float(core.max())},
-        "results": reports,
-    }
+    return {**provenance, "results": reports}
 
 
 if __name__ == "__main__":
