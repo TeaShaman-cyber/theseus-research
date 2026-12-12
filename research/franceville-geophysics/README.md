@@ -1,0 +1,117 @@
+# Franceville regional geophysics baseline
+
+Research tracker: [#186](https://github.com/TeaShaman-cyber/theseus-research/issues/186).
+This is a regional geological potential-field baseline, not a reconstruction of a
+deep-time magnetic field or a demonstrated interpretation of subsurface structures.
+
+## Status
+
+- Recovered historical extent: longitude 11–15° E, latitude 3° S–0°,
+  WGM2012 2-arc-minute gridline registration, 121 × 91 = 11,011 nodes per field.
+- Original October archive and source hashes are unavailable. Historical numerical
+  checkpoints below are recovered claims, **not independently reproduced**.
+- New magnetic coverage audit executed against an actual downloaded GMT tile.
+- No regional magnetic interpolation, gravity/magnetic inversion, or inference
+  about ancient conditions is justified by this checkpoint.
+
+## Sources and reproducibility
+
+Gravity: [BGI WGM2012 global grids](https://doi.org/10.18168/bgi.23), including
+complete spherical Bouguer, complete spherical isostatic (Airy–Heiskanen, Tc=30 km),
+and surface free-air (Molodenski) anomalies, in mGal.
+[Regional extraction](https://bgi.obs-mip.fr/data-products/outils/wgm2012-visualizationextraction/).
+The current official export form requests researcher/institution information.
+The original regional grid has not been downloaded in this session; no fabricated
+registration information was submitted. See also [BGI terms](https://bgi.obs-mip.fr/data-products/terms-of-use/).
+
+Magnetics: [EMAG2v3](https://doi.org/10.7289/V5H70CVX), Meyer et al. (2017),
+via the [GMT magnetic dataset](https://www.generic-mapping-tools.org/remote-datasets/earth-mag.html).
+The 4 km product is a compiled magnetic anomaly grid, not a complete local
+aeromagnetic survey. Native registration is pixel, not gridline. Units: nT.
+GMT packs signed integers with scale 0.4 and offset 2600 (see
+[server metadata](https://oceania.generic-mapping-tools.org/server/earth/earth_mag4km/earth_mag4km_server.txt)).
+The [GMT reader](https://github.com/GenericMappingTools/gmt/blob/bff17f544012c5f5da47670b7a11ddfcd19af282/src/gmt_gdalread.c)
+explicitly handles -32768 as missing for JP2 tiles. The original source also
+documents intentional gaps (Meyer et al., DOI 10.1002/2017GC007280).
+The GMT tile lacks the original cell-level source/error columns.
+
+Run with Python 3.12; direct dependency versions in requirements.txt.
+The following commands use an isolated uv environment and a caller-managed scratch
+directory. Do not commit raw downloads or generated NPZ files.
+
+```sh
+mkdir -p /tmp/franceville-inputs
+curl -fL 'https://oceania.generic-mapping-tools.org/server/earth/earth_mag4km/earth_mag4km_02m_p/S30E000.earth_mag4km_02m_p.jp2' -o /tmp/franceville-inputs/emag2.jp2
+echo '0383ba96af8240377930706c846f279aa55ecad1ec852069a131473e3b9b7a4a  /tmp/franceville-inputs/emag2.jp2' | sha256sum -c -
+uv run --python 3.12 --no-project --with-requirements requirements.txt python -m unittest -v test_baseline
+uv run --python 3.12 --no-project --with-requirements requirements.txt python baseline.py magnetic /tmp/franceville-inputs/emag2.jp2
+```
+
+Actual result in magnetic-coverage.json: 381 of 10,800 pixel cells valid (3.53%),
+10,419 missing. Valid cells occur only in the northernmost 27 rows; no valid
+values south of approximately 0.8833° S. No gap filling was performed.
+The study therefore cannot use this tile as a spatially complete magnetic field.
+
+For each original WGM2012 field, provide the extracted numeric longitude,
+latitude, anomaly columns (after removing any textual header, or specifying
+--skiprows). The parser rejects incomplete, duplicated or irregular grids;
+it checks the historical region and spacing. Run, for example:
+
+```sh
+uv run --python 3.12 --no-project --with-requirements requirements.txt python baseline.py gravity /tmp/franceville-inputs/bouguer.xyz --output /tmp/franceville-inputs/bouguer.npz
+```
+
+The program independently computes least-squares planar residuals and Gaussian
+high-pass residuals. The latter subtract smoothing of the original field with
+sigma = 0.25, 0.5, 1.0 degrees (0.5 is recovered from the archive; the other two
+are explicit new sensitivity scales). Reflect padding and truncation at 4 sigma
+are declared new reconstruction choices, not recovered October settings.
+
+**Boundary caveat:** at sigma 0.5°, the truncated kernel extends 2° each way.
+A 3° latitude span therefore has no latitude row wholly outside the kernel's
+boundary support. A rigorous comparison needs larger source windows, then
+filtering followed by cropping, and an edge-mode sensitivity check.
+
+## Historical numerical checkpoints (unverified)
+
+The prior experiment reported a residual profile along 1.4° S at sigma 0.5°.
+Values below are rounded archival results, not current measurements.
+
+| Longitude E | Bouguer residual (mGal) | Isostatic residual (mGal) |
+| --- | ---: | ---: |
+| 12.0 | -5.82 | -0.18 |
+| 12.2 | -8.77 | -4.71 |
+| 12.4 | 1.52 | 3.98 |
+| 12.6 | -8.91 | -6.91 |
+| 12.8 | -3.01 | -1.40 |
+| 13.0 | 2.48 | 2.47 |
+| 13.2 | -0.86 | -3.40 |
+| 13.4 | 9.82 | 5.69 |
+| 13.6 | 7.19 | 3.76 |
+| 13.8 | 3.09 | 1.72 |
+| 14.0 | 0.31 | 0.86 |
+| 14.2 | -8.86 | -7.32 |
+| 14.4 | -12.29 | -10.57 |
+| 14.6 | -1.28 | -0.62 |
+| 14.8 | 5.20 | 3.98 |
+
+Historical work noted a regional structure, not a stable local gravity extremum.
+Bouguer and isostatic anomalies are related transforms of the same model, not
+independent measurements. Spatial correspondence does not prove a causal link.
+
+## Next evidence
+
+- Obtain the original regional WGM2012 numeric exports and a sufficiently padded
+  window. Compare historical checkpoints, record source hashes, and test boundary
+  sensitivity. Do not claim exact reproduction before this.
+- Investigate availability of local survey data behind Simon Fleury's 2011
+  study, *Magnetic method for multi-scale exploration of the Franceville Basin*
+  ([bibliographic record](https://www.oieau.fr/eaudoc/oai/Magnetic-method-multi-scale-exploration-Franceville-Basin)).
+  A published image or global gap-filled model is not a replacement for measured
+  values with survey provenance and uncertainty.
+- Only compare independent fields where actual data and compatible spatial
+  support exist. Keep model-based gap fills separate from observations.
+
+Methodological comparator: [Vetamore analysis](https://github.com/byrohan/Vetamore/tree/4c0c9f41228f1bb76d35c0c925cd0fcc4a3e461d),
+particularly provenance, alternative hypotheses, and the distinction between
+algorithmic checks and independent physical evidence.
